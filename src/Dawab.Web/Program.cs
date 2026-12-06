@@ -71,7 +71,8 @@ app.Use(async (context, next) =>
     {
         var isPublicUploadArea = uploadSegments.Length >= 2
             && (string.Equals(uploadSegments[1], "animals", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(uploadSegments[1], "receipts", StringComparison.OrdinalIgnoreCase));
+                || string.Equals(uploadSegments[1], "receipts", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(uploadSegments[1], "profile-pictures", StringComparison.OrdinalIgnoreCase));
         var hasTraversalSegment = uploadSegments.Skip(2).Any(segment =>
         {
             var decodedSegment = Uri.UnescapeDataString(segment);

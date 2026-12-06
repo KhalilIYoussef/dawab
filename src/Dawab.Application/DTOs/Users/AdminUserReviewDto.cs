@@ -18,6 +18,8 @@ public class AdminUserReviewDto
     public string? IdCardFrontUrl { get; set; }
     public string? IdCardBackUrl { get; set; }
     public string? ContractUrl { get; set; }
+    public string? FarmDocumentsUrl { get; set; }
+    public string? AgriculturalCardUrl { get; set; }
     public bool IsKycVerified { get; set; }
     public string? RejectionReason { get; set; }
     public DateTime? ReviewedAt { get; set; }

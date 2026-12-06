@@ -6,6 +6,7 @@ public class User : BaseEntity
 {
     public string Name { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;
+    public string? Email { get; set; }
     public string PasswordHash { get; set; } = string.Empty;
     public UserRole Role { get; set; } = UserRole.Investor;
     public UserStatus Status { get; set; } = UserStatus.Pending;

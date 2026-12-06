@@ -1,5 +1,6 @@
 using Dawab.Application.Common.Interfaces;
 using Dawab.Application.DTOs.Auth;
+using Dawab.Domain.Common;
 using Dawab.Domain.Entities;
 using Dawab.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -27,6 +28,7 @@ public class AuthService : IAuthService
         {
             Name = dto.Name,
             Phone = dto.Phone,
+            Email = string.IsNullOrWhiteSpace(dto.Email) ? null : dto.Email.Trim().ToLowerInvariant(),
             PasswordHash = HashPassword(dto.Password),
             Role = dto.Role,
             Status = UserStatus.Pending // All new users start as Pending until KYC / Admin review
@@ -92,13 +94,66 @@ public class AuthService : IAuthService
         };
     }
 
+    public async Task<AuthResponseDto?> LoginWithGoogleAsync(string email, string name, string? profilePictureUrl)
+    {
+        var normalizedEmail = email.Trim().ToLowerInvariant();
+        var user = await _context.Users
+            .Include(u => u.BreederProfile)
+            .Include(u => u.KycDocument)
+            .FirstOrDefaultAsync(u => u.Email != null && u.Email.ToLower() == normalizedEmail);
+
+        if (user == null)
+        {
+            return null;
+        }
+
+        if (!string.IsNullOrWhiteSpace(profilePictureUrl))
+        {
+            user.ProfilePictureUrl = profilePictureUrl;
+            await _context.SaveChangesAsync();
+        }
+
+        return new AuthResponseDto
+        {
+            UserId = user.Id,
+            Name = user.Name,
+            Phone = user.Phone,
+            Role = user.Role,
+            Status = user.Status,
+            ProfilePictureUrl = user.ProfilePictureUrl,
+            Token = user.Id.ToString()
+        };
+    }
+
     public async Task<bool> VerifyUserKycAsync(Guid userId, bool approve, string? reason = null)
     {
         var user = await _context.Users
             .Include(u => u.KycDocument)
+            .Include(u => u.BreederProfile)
             .FirstOrDefaultAsync(u => u.Id == userId);
 
         if (user == null) return false;
+
+        if (approve && user.Role == UserRole.Breeder)
+        {
+            var kyc = user.KycDocument;
+            var profile = user.BreederProfile;
+            if (kyc == null
+                || profile == null
+                || !System.Text.RegularExpressions.Regex.IsMatch(kyc.NationalId ?? string.Empty, @"^[0-9]{14}$")
+                || !EgyptianIbanValidator.IsValid(kyc.Iban)
+                || string.IsNullOrWhiteSpace(kyc.IdCardFrontUrl)
+                || string.IsNullOrWhiteSpace(kyc.IdCardBackUrl)
+                || string.IsNullOrWhiteSpace(profile.CriminalRecordUrl)
+                || string.IsNullOrWhiteSpace(profile.FarmDocumentsUrl)
+                || string.IsNullOrWhiteSpace(profile.AgriculturalCardUrl)
+                || string.IsNullOrWhiteSpace(profile.ContractUrl)
+                || !profile.PhysicalPapersSent
+                || !profile.PhysicalPapersVerified)
+            {
+                return false;
+            }
+        }
 
         user.Status = approve ? UserStatus.Active : UserStatus.Rejected;
         if (user.KycDocument != null)
@@ -115,9 +170,22 @@ public class AuthService : IAuthService
     public async Task<bool> VerifyBreederPhysicalPapersAsync(Guid breederId, bool approve)
     {
         var profile = await _context.BreederProfiles
-            .FirstOrDefaultAsync(b => b.UserId == breederId);
+            .Include(breederProfile => breederProfile.User)
+                .ThenInclude(user => user.KycDocument)
+            .FirstOrDefaultAsync(breederProfile => breederProfile.UserId == breederId);
 
         if (profile == null) return false;
+
+        if (approve && (!profile.PhysicalPapersSent
+            || string.IsNullOrWhiteSpace(profile.CriminalRecordUrl)
+            || string.IsNullOrWhiteSpace(profile.FarmDocumentsUrl)
+            || string.IsNullOrWhiteSpace(profile.AgriculturalCardUrl)
+            || string.IsNullOrWhiteSpace(profile.ContractUrl)
+            || string.IsNullOrWhiteSpace(profile.User.KycDocument?.IdCardFrontUrl)
+            || string.IsNullOrWhiteSpace(profile.User.KycDocument?.IdCardBackUrl)))
+        {
+            return false;
+        }
 
         profile.PhysicalPapersVerified = approve;
         if (approve)

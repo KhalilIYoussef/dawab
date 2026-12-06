@@ -15,6 +15,7 @@ public interface IAdminService
     Task<bool> ApproveUserAsync(Guid userId);
     Task<bool> RejectUserAsync(Guid userId, string? reason);
     Task<bool> VerifyPhysicalPapersAsync(Guid breederId);
+    Task<bool> UpdateBreederCapacityAsync(Guid breederId, int spaceLimit);
     Task<bool> ApproveCycleAsync(Guid cycleId, Guid adminId);
     Task<bool> RejectCycleAsync(Guid cycleId, Guid adminId, string? reason);
     Task<bool> StartProductionAsync(Guid cycleId);

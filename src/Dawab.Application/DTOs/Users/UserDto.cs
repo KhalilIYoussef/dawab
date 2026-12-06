@@ -14,5 +14,7 @@ public class UserDto
     public string? Governorate { get; set; }
     public bool PhysicalPapersVerified { get; set; }
     public bool IsKycVerified { get; set; }
+    public int SpaceLimit { get; set; }
+    public int AvailableSpace { get; set; }
     public DateTime CreatedAt { get; set; }
 }

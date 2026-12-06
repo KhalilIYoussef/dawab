@@ -68,9 +68,12 @@
             <div class="rounded-3xl border border-slate-100 bg-white p-5 shadow-sm sm:p-6">
                 <div class="mb-5 flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><i data-lucide="files" class="h-5 w-5"></i></span><div><h3 class="font-black text-slate-900">المستندات المرفقة</h3><p class="text-xs text-slate-500">صور الهوية والعقد والوثائق الداعمة</p></div></div>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    @DocumentCard("صورة الهوية - الوجه الأمامي", Model.IdCardFrontUrl, "image")
-                    @DocumentCard("صورة الهوية - الوجه الخلفي", Model.IdCardBackUrl, "image")
-                    @DocumentCard("العقد", Model.ContractUrl, "file")
+                    @DocumentCard("صورة الهوية - الوجه الأمامي", Model.IdCardFrontUrl, "image", "IdCardFront")
+                    @DocumentCard("صورة الهوية - الوجه الخلفي", Model.IdCardBackUrl, "image", "IdCardBack")
+                    @DocumentCard("الفيش الجنائي", Model.CriminalRecordUrl, "file", "CriminalRecord")
+                    @DocumentCard("مستندات المزرعة", Model.FarmDocumentsUrl, "file", "FarmDocuments")
+                    @DocumentCard("بطاقة الحيازة الزراعية / الميزانية", Model.AgriculturalCardUrl, "file", "AgriculturalCard")
+                    @DocumentCard("عقد التمليك", Model.ContractUrl, "file", "Contract")
                 </div>
             </div>
 
@@ -85,8 +88,7 @@
                     </dl>
                     <div class="mt-4 flex flex-col gap-4 rounded-2xl border border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <p class="text-sm font-bold text-slate-800">الفيش الجنائي</p>
-                            <div class="mt-1">@DocumentCard("فتح الفيش الجنائي", Model.CriminalRecordUrl, "file")</div>
+                            <p class="text-sm font-bold text-slate-800">مراجعة أوراق المربي</p>
                             <p class="mt-2 text-xs font-bold @(Model.PhysicalPapersVerified ? "text-green-700" : "text-amber-700")">@(Model.PhysicalPapersVerified ? "تم اعتماد الأوراق الورقية" : Model.PhysicalPapersSent ? "تم إرسال الأوراق وتنتظر المراجعة" : "لم يتم تأكيد استلام الأوراق")</p>
                         </div>
                         @if (!Model.PhysicalPapersVerified)
@@ -134,19 +136,23 @@
 </div>
 
 @functions {
-    private Microsoft.AspNetCore.Html.IHtmlContent DocumentCard(string title, string? url, string kind)
+    private Microsoft.AspNetCore.Html.IHtmlContent DocumentCard(string title, string? url, string kind, string documentType)
     {
         if (string.IsNullOrWhiteSpace(url))
         {
             return new Microsoft.AspNetCore.Html.HtmlString($"<div class=\"rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-5\"><p class=\"text-xs font-bold text-slate-500\">{title}</p><p class=\"mt-2 text-xs text-slate-400\">لم يتم إرفاق المستند</p></div>");
         }
 
-        if (!IsSafeDocumentUrl(url))
+        var isPrivateFile = url.StartsWith("private-uploads/", StringComparison.Ordinal);
+        var documentUrl = isPrivateFile
+            ? Url.Action("ReviewUserDocument", "Admin", new { id = Model.Id, documentType })
+            : url;
+        if (string.IsNullOrWhiteSpace(documentUrl) || (!isPrivateFile && !IsSafeDocumentUrl(documentUrl)))
         {
             return new Microsoft.AspNetCore.Html.HtmlString($"<div class=\"rounded-2xl border border-dashed border-amber-200 bg-amber-50 p-5\"><p class=\"text-xs font-bold text-amber-800\">{title}</p><p class=\"mt-2 text-xs text-amber-700\">رابط المستند غير صالح</p></div>");
         }
 
-        var safeUrl = System.Text.Encodings.Web.HtmlEncoder.Default.Encode(url);
+        var safeUrl = System.Text.Encodings.Web.HtmlEncoder.Default.Encode(documentUrl);
         var safeTitle = System.Text.Encodings.Web.HtmlEncoder.Default.Encode(title);
         if (kind == "image")
         {

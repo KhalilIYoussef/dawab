@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261124075444_InitialCreate";
+    public override string LastMigrationId => "20261206035253_ConvertBarnInsuranceCostToRate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -73,9 +73,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("datetime2");
 
-                b.Property<decimal>("DefaultBarnInsuranceCost")
-                    .HasPrecision(18, 2)
-                    .HasColumnType("decimal(18,2)");
+                b.Property<decimal>("DefaultBarnInsuranceRate")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("decimal(5,2)");
 
                 b.Property<int>("DefaultDurationDays")
                     .HasColumnType("int");
@@ -120,13 +120,22 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Address")
                     .HasColumnType("nvarchar(max)");
 
+                b.Property<string>("AgriculturalCardUrl")
+                    .HasColumnType("nvarchar(max)");
+
                 b.Property<int>("AvailableSpace")
                     .HasColumnType("int");
+
+                b.Property<string>("ContractUrl")
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("datetime2");
 
                 b.Property<string>("CriminalRecordUrl")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("FarmDocumentsUrl")
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("FarmName")
@@ -298,6 +307,36 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("BreederId");
 
                 b.ToTable("Cycles");
+            });
+
+        modelBuilder.Entity("Dawab.Domain.Entities.CycleAnimalRegistration", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("CycleId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("RegistrationNumber")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CycleId");
+
+                b.HasIndex("RegistrationNumber")
+                    .IsUnique();
+
+                b.ToTable("CycleAnimalRegistrations");
             });
 
         modelBuilder.Entity("Dawab.Domain.Entities.CycleLog", b =>
@@ -666,6 +705,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
+                b.Property<string>("AgriculturalCardUrl")
+                    .HasColumnType("nvarchar(max)");
+
                 b.Property<string>("BankName")
                     .HasColumnType("nvarchar(max)");
 
@@ -674,6 +716,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("datetime2");
+
+                b.Property<string>("FarmDocumentsUrl")
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("Iban")
                     .HasColumnType("nvarchar(max)");
@@ -846,6 +891,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("datetime2");
 
+                b.Property<string>("Email")
+                    .HasColumnType("nvarchar(max)");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
@@ -935,6 +983,17 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Animal");
 
                 b.Navigation("Breeder");
+            });
+
+        modelBuilder.Entity("Dawab.Domain.Entities.CycleAnimalRegistration", b =>
+            {
+                b.HasOne("Dawab.Domain.Entities.Cycle", "Cycle")
+                    .WithMany("AnimalRegistrations")
+                    .HasForeignKey("CycleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Cycle");
             });
 
         modelBuilder.Entity("Dawab.Domain.Entities.CycleLog", b =>
@@ -1118,6 +1177,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Dawab.Domain.Entities.Cycle", b =>
             {
                 b.Navigation("AiAssessments");
+
+                b.Navigation("AnimalRegistrations");
 
                 b.Navigation("FatteningStages");
 

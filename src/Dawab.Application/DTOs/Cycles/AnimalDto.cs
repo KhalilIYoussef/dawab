@@ -7,7 +7,7 @@ public class AnimalDto
     public decimal DefaultInitialWeight { get; set; }
     public decimal DefaultTargetWeight { get; set; }
     public decimal DefaultPricePerHead { get; set; }
-    public decimal DefaultBarnInsuranceCost { get; set; }
+    public decimal DefaultBarnInsuranceRate { get; set; }
     public int DefaultDurationDays { get; set;}
     public bool IsActive { get; set; }
 }

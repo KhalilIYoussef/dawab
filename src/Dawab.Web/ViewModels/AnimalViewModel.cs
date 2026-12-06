@@ -17,8 +17,8 @@ public class AnimalViewModel
     [Range(typeof(decimal), "1", "100000000", ErrorMessage = "سعر الرأس يجب أن يكون أكبر من صفر.")]
     public decimal DefaultPricePerHead { get; set; }
 
-    [Range(typeof(decimal), "0", "10000000", ErrorMessage = "رسوم التأمين لا يمكن أن تكون سالبة.")]
-    public decimal DefaultBarnInsuranceCost { get; set; }
+    [Range(typeof(decimal), "0", "100", ErrorMessage = "نسبة التأمين يجب أن تكون بين 0 و100%.")]
+    public decimal DefaultBarnInsuranceRate { get; set; }
 
     [Range(1, 3650, ErrorMessage = "مدة الدورة يجب أن تكون بين يوم و10 سنوات.")]
     public int DefaultDurationDays { get; set; }

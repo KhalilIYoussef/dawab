@@ -9,7 +9,8 @@ public class RegisterDtoValidator : AbstractValidator<RegisterDto>
     {
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("الاسم بالكامل مطلوب")
-            .MinimumLength(3).WithMessage("يجب ألا يقل الاسم عن 3 أحرف");
+            .MinimumLength(3).WithMessage("يجب ألا يقل الاسم عن 3 أحرف")
+            .MaximumLength(100).WithMessage("الاسم الكامل لا يجب أن يتجاوز 100 حرف");
 
         RuleFor(x => x.Phone)
             .NotEmpty().WithMessage("رقم الهاتف مطلوب")
@@ -17,6 +18,10 @@ public class RegisterDtoValidator : AbstractValidator<RegisterDto>
 
         RuleFor(x => x.Password)
             .NotEmpty().WithMessage("كلمة المرور مطلوبة")
-            .MinimumLength(3).WithMessage("يجب ألا تقل كلمة المرور عن 3 أحرف/أرقام");
+            .MinimumLength(10).WithMessage("يجب ألا تقل كلمة المرور عن 10 أحرف")
+            .Matches(@"[A-Z]").WithMessage("يجب أن تحتوي كلمة المرور على حرف كبير")
+            .Matches(@"[a-z]").WithMessage("يجب أن تحتوي كلمة المرور على حرف صغير")
+            .Matches(@"[0-9]").WithMessage("يجب أن تحتوي كلمة المرور على رقم")
+            .Matches(@"[^a-zA-Z0-9]").WithMessage("يجب أن تحتوي كلمة المرور على رمز خاص");
     }
 }

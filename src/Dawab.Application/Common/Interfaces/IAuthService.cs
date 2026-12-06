@@ -7,6 +7,7 @@ public interface IAuthService
 {
     Task<AuthResponseDto> RegisterAsync(RegisterDto dto);
     Task<AuthResponseDto?> LoginAsync(LoginDto dto);
+    Task<AuthResponseDto?> LoginWithGoogleAsync(string email, string name, string? profilePictureUrl);
     Task<bool> VerifyUserKycAsync(Guid userId, bool approve, string? reason = null);
     Task<bool> VerifyBreederPhysicalPapersAsync(Guid breederId, bool approve);
     string HashPassword(string password);

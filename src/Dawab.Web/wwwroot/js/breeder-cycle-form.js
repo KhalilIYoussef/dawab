@@ -3,7 +3,13 @@ const initialWeightInput = document.getElementById("InitialWeight");
 const targetWeightInput = document.getElementById("TargetWeight");
 const priceInput = document.getElementById("StartPricePerHead");
 const durationInput = document.getElementById("ExpectedDurationDays");
+const barnInsuranceRate = document.getElementById("barn-insurance-rate");
 const barnInsuranceFee = document.getElementById("barn-insurance-fee");
+const totalHeadsInput = document.getElementById("TotalHeads");
+const registrationRows = document.getElementById("animal-registration-rows");
+const registrationTemplate = document.getElementById("animal-registration-row-template");
+const cycleImageInput = document.getElementById("cycle-image-input");
+const cycleImagePreview = document.getElementById("cycle-image-preview");
 
 if (animalSelect instanceof HTMLSelectElement
     && initialWeightInput instanceof HTMLInputElement
@@ -21,10 +27,86 @@ if (animalSelect instanceof HTMLSelectElement
         targetWeightInput.value = selected.dataset.targetWeight ?? "";
         priceInput.value = selected.dataset.price ?? "";
         durationInput.value = selected.dataset.duration ?? "";
-        const insuranceCost = Number(selected.dataset.barnInsuranceCost) || 0;
-        barnInsuranceFee.textContent = new Intl.NumberFormat("ar-EG", { minimumFractionDigits: 2 }).format(insuranceCost);
+        const insuranceRate = Number(selected.dataset.barnInsuranceRate) || 0;
+        if (barnInsuranceRate) {
+            barnInsuranceRate.textContent = new Intl.NumberFormat("ar-EG", { minimumFractionDigits: 2 }).format(insuranceRate);
+        }
+        updateBarnInsuranceFee();
     });
 }
+
+function updateBarnInsuranceFee() {
+    const totalHeads = Number(document.getElementById("TotalHeads")?.value) || 0;
+    const pricePerHead = Number(priceInput?.value) || 0;
+    const rate = Number(animalSelect?.selectedOptions.item(0)?.dataset.barnInsuranceRate) || 0;
+    const insured = document.getElementById("IsBarnInsured") instanceof HTMLInputElement
+        ? document.getElementById("IsBarnInsured").checked
+        : true;
+
+    if (barnInsuranceFee) {
+        const fee = insured ? (totalHeads * pricePerHead * rate / 100) : 0;
+        barnInsuranceFee.textContent = fee > 0
+            ? `قيمة التأمين المحسوبة: ${new Intl.NumberFormat("ar-EG", { minimumFractionDigits: 2 }).format(fee)} ج.م`
+            : "";
+        barnInsuranceFee.classList.toggle("hidden", fee <= 0);
+    }
+}
+
+function syncAnimalRegistrationRows() {
+    if (!(registrationRows instanceof HTMLElement)
+        || !(registrationTemplate instanceof HTMLTemplateElement)
+        || !(totalHeadsInput instanceof HTMLInputElement)) {
+        return;
+    }
+
+    const count = Math.max(1, Math.min(10000, Number.parseInt(totalHeadsInput.value, 10) || 1));
+    let rows = registrationRows.querySelectorAll("[data-registration-row]");
+    while (rows.length > count) {
+        rows[rows.length - 1].remove();
+        rows = registrationRows.querySelectorAll("[data-registration-row]");
+    }
+
+    while (rows.length < count) {
+        const index = rows.length;
+        const html = registrationTemplate.innerHTML
+            .replaceAll("__index__", String(index + 1))
+            .replaceAll("__zero_index__", String(index));
+        registrationRows.insertAdjacentHTML("beforeend", html);
+        rows = registrationRows.querySelectorAll("[data-registration-row]");
+    }
+
+    rows.forEach((row, index) => {
+        const input = row.querySelector("input");
+        row.firstChild.textContent = `رقم الرأس ${index + 1}`;
+        if (input) {
+            input.name = `AnimalRegistrationNumbers[${index}]`;
+        }
+    });
+}
+
+priceInput?.addEventListener("input", updateBarnInsuranceFee);
+totalHeadsInput?.addEventListener("change", () => {
+    syncAnimalRegistrationRows();
+    updateBarnInsuranceFee();
+});
+document.getElementById("IsBarnInsured")?.addEventListener("change", updateBarnInsuranceFee);
+cycleImageInput?.addEventListener("change", () => {
+    if (!(cycleImageInput instanceof HTMLInputElement) || !(cycleImagePreview instanceof HTMLImageElement)) {
+        return;
+    }
+
+    const image = cycleImageInput.files?.item(0);
+    if (!image) {
+        cycleImagePreview.removeAttribute("src");
+        cycleImagePreview.classList.add("hidden");
+        return;
+    }
+
+    cycleImagePreview.src = URL.createObjectURL(image);
+    cycleImagePreview.classList.remove("hidden");
+});
+syncAnimalRegistrationRows();
+updateBarnInsuranceFee();
 
 /** @param {HTMLElement} container */
 function renumberRows(container) {

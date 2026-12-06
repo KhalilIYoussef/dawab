@@ -28,7 +28,7 @@ public class CycleService : ICycleService
                 DefaultInitialWeight = animal.DefaultInitialWeight,
                 DefaultTargetWeight = animal.DefaultTargetWeight,
                 DefaultPricePerHead = animal.DefaultPricePerHead,
-                DefaultBarnInsuranceCost = animal.DefaultBarnInsuranceCost,
+                DefaultBarnInsuranceRate = animal.DefaultBarnInsuranceRate,
                 DefaultDurationDays = animal.DefaultDurationDays,
                 IsActive = animal.IsActive
             })
@@ -41,6 +41,7 @@ public class CycleService : ICycleService
             .Include(c => c.Breeder)
                 .ThenInclude(b => b.BreederProfile)
             .Include(c => c.FatteningStages)
+            .Include(c => c.AnimalRegistrations)
             .Include(c => c.VaccinePlans)
             .Include(c => c.Settlement)
             .AsNoTracking();
@@ -61,6 +62,7 @@ public class CycleService : ICycleService
             .Include(c => c.Breeder)
                 .ThenInclude(b => b.BreederProfile)
             .Include(c => c.FatteningStages)
+            .Include(c => c.AnimalRegistrations)
             .Include(c => c.VaccinePlans)
             .Include(c => c.Settlement)
             .Where(c => c.BreederId == breederId)
@@ -77,6 +79,7 @@ public class CycleService : ICycleService
             .Include(c => c.Breeder)
                 .ThenInclude(b => b.BreederProfile)
             .Include(c => c.FatteningStages)
+            .Include(c => c.AnimalRegistrations)
             .Include(c => c.VaccinePlans)
             .Include(c => c.Settlement)
             .FirstOrDefaultAsync(c => c.Id == id);
@@ -91,15 +94,38 @@ public class CycleService : ICycleService
             || dto.InitialWeight <= 0
             || dto.TargetWeight <= dto.InitialWeight
             || dto.StartPricePerHead <= 0
-            || dto.ExpectedDurationDays <= 0)
+            || dto.ExpectedDurationDays <= 0
+            || dto.AnimalRegistrationNumbers == null
+            || dto.AnimalRegistrationNumbers.Count != dto.TotalHeads
+            || dto.AnimalRegistrationNumbers.Any(number => !System.Text.RegularExpressions.Regex.IsMatch(number?.Trim() ?? string.Empty, @"^[A-Za-z0-9/-]{2,40}$"))
+            || dto.AnimalRegistrationNumbers.Select(number => number.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != dto.TotalHeads)
         {
-            throw new InvalidOperationException("بيانات الدورة غير مكتملة أو غير صحيحة.");
+            throw new InvalidOperationException("بيانات الدورة أو أرقام التسجيل البيطري غير مكتملة أو غير صحيحة.");
         }
 
-        var breederExists = await _context.Users.AnyAsync(user => user.Id == breederId && user.Role == UserRole.Breeder);
-        if (!breederExists)
+        var registrationNumbers = dto.AnimalRegistrationNumbers
+            .Select(number => number.Trim().ToUpperInvariant())
+            .ToList();
+        var duplicateRegistrationExists = await _context.CycleAnimalRegistrations
+            .AnyAsync(registration => registrationNumbers.Contains(registration.RegistrationNumber.ToUpper()));
+        if (duplicateRegistrationExists)
+        {
+            throw new InvalidOperationException("أحد أرقام التسجيل البيطري مستخدم بالفعل في دورة أخرى.");
+        }
+
+        var breederProfile = await _context.BreederProfiles
+            .FirstOrDefaultAsync(profile => profile.UserId == breederId);
+        var breederExists = await _context.Users.AnyAsync(user =>
+            user.Id == breederId
+            && user.Role == UserRole.Breeder);
+        if (!breederExists || breederProfile == null)
         {
             throw new InvalidOperationException("حساب المربي غير موجود.");
+        }
+
+        if (dto.TotalHeads > breederProfile.AvailableSpace)
+        {
+            throw new InvalidOperationException($"عدد الرؤوس يتجاوز السعة المتاحة للمربي ({breederProfile.AvailableSpace} رأس).");
         }
 
         var animal = await _context.Animals.FirstOrDefaultAsync(item => item.Id == dto.AnimalId && item.IsActive);
@@ -108,7 +134,16 @@ public class CycleService : ICycleService
             throw new InvalidOperationException("نوع الحيوان غير متاح؛ اختر نوعاً آخر من القائمة.");
         }
 
-        var barnCost = dto.IsBarnInsured ? animal.DefaultBarnInsuranceCost : 0m;
+        var insuranceRate = dto.IsBarnInsured ? animal.DefaultBarnInsuranceRate : 0m;
+        if (insuranceRate is < 0 or > 100)
+        {
+            throw new InvalidOperationException("نسبة تأمين الحظيرة غير صحيحة؛ يجب أن تكون بين 0 و100%.");
+        }
+
+        var fundingGoal = dto.StartPricePerHead * dto.TotalHeads;
+        var barnCost = dto.IsBarnInsured
+            ? fundingGoal * insuranceRate / 100m
+            : 0m;
 
         var cycle = new Cycle
         {
@@ -120,7 +155,7 @@ public class CycleService : ICycleService
             TotalHeads = dto.TotalHeads,
             AvailableHeads = dto.TotalHeads,
             StartPricePerHead = dto.StartPricePerHead,
-            FundingGoal = dto.StartPricePerHead * dto.TotalHeads,
+            FundingGoal = fundingGoal,
             CurrentFunding = 0,
             ExpectedDurationDays = dto.ExpectedDurationDays,
             Description = dto.Description,
@@ -130,6 +165,14 @@ public class CycleService : ICycleService
             BarnInsuranceCost = barnCost,
             InsurancePolicyNumber = dto.IsBarnInsured ? $"POL-BARN-{new Random().Next(100, 999)}" : null
         };
+
+        foreach (var registrationNumber in registrationNumbers)
+        {
+            cycle.AnimalRegistrations.Add(new CycleAnimalRegistration
+            {
+                RegistrationNumber = registrationNumber
+            });
+        }
 
         if (dto.Stages.Any())
         {
@@ -173,6 +216,7 @@ public class CycleService : ICycleService
             });
         }
 
+        breederProfile.AvailableSpace -= dto.TotalHeads;
         await _context.SaveChangesAsync();
 
         return MapToDto(cycle);
@@ -216,6 +260,11 @@ public class CycleService : ICycleService
 
         cycle.Status = CycleStatus.Rejected;
         cycle.AdminNote = string.IsNullOrWhiteSpace(reason) ? "تم رفض الدورة بعد المراجعة الإدارية." : reason.Trim();
+        var breederProfile = await _context.BreederProfiles.FirstOrDefaultAsync(profile => profile.UserId == cycle.BreederId);
+        if (breederProfile != null)
+        {
+            breederProfile.AvailableSpace = Math.Min(breederProfile.SpaceLimit, breederProfile.AvailableSpace + cycle.TotalHeads);
+        }
         await _context.SaveChangesAsync();
         return true;
     }
@@ -256,6 +305,7 @@ public class CycleService : ICycleService
                 RoughageKg = s.RoughageKg,
                 Notes = s.Notes
             }).ToList(),
+            AnimalRegistrationNumbers = c.AnimalRegistrations.Select(registration => registration.RegistrationNumber).ToList(),
             MandatoryVaccines = c.VaccinePlans.Select(v => v.VaccineName).ToList()
         };
     }

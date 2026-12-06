@@ -11,6 +11,7 @@ public interface IApplicationDbContext
     DbSet<KycDocument> KycDocuments { get; }
     DbSet<Cycle> Cycles { get; }
     DbSet<FatteningStage> FatteningStages { get; }
+    DbSet<CycleAnimalRegistration> CycleAnimalRegistrations { get; }
     DbSet<CycleVaccinePlan> CycleVaccinePlans { get; }
     DbSet<Investment> Investments { get; }
     DbSet<ContractHead> ContractHeads { get; }

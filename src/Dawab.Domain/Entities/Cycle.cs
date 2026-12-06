@@ -40,6 +40,7 @@ public class Cycle : BaseEntity
 
     // Navigation properties
     public ICollection<FatteningStage> FatteningStages { get; set; } = new List<FatteningStage>();
+    public ICollection<CycleAnimalRegistration> AnimalRegistrations { get; set; } = new List<CycleAnimalRegistration>();
     public ICollection<CycleVaccinePlan> VaccinePlans { get; set; } = new List<CycleVaccinePlan>();
     public ICollection<Investment> Investments { get; set; } = new List<Investment>();
     public ICollection<CycleLog> Logs { get; set; } = new List<CycleLog>();

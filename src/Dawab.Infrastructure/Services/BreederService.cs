@@ -1,7 +1,7 @@
 using Dawab.Application.Common.Interfaces;
 using Dawab.Application.DTOs.Cycles;
 using Dawab.Application.DTOs.Dashboard;
-using Dawab.Application.DTOs.Logs;
+using Dawab.Application.DTOs.CycleLogs;
 using Dawab.Application.DTOs.Users;
 using Dawab.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -79,6 +79,28 @@ public class BreederService : IBreederService
         }
 
         var targetId = breederId.Value;
+        if (dto.AnimalRegistrationNumbers == null
+            || dto.AnimalRegistrationNumbers.Count != dto.TotalHeads
+            || dto.AnimalRegistrationNumbers.Any(number => !System.Text.RegularExpressions.Regex.IsMatch(number?.Trim() ?? string.Empty, @"^[A-Za-z0-9/-]{2,40}$"))
+            || dto.AnimalRegistrationNumbers.Select(number => number.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != dto.TotalHeads)
+        {
+            throw new InvalidOperationException("أدخل رقم تسجيل بيطري صحيحاً وفريداً لكل رأس.");
+        }
+
+        var breederProfile = await _context.BreederProfiles.FirstOrDefaultAsync(profile => profile.UserId == targetId);
+        if (breederProfile == null || dto.TotalHeads > breederProfile.AvailableSpace)
+        {
+            throw new InvalidOperationException("عدد الرؤوس يتجاوز السعة المتاحة للمربي.");
+        }
+
+        var registrationNumbers = dto.AnimalRegistrationNumbers
+            .Select(number => number.Trim().ToUpperInvariant())
+            .ToList();
+        if (await _context.CycleAnimalRegistrations.AnyAsync(registration => registrationNumbers.Contains(registration.RegistrationNumber.ToUpper())))
+        {
+            throw new InvalidOperationException("أحد أرقام التسجيل البيطري مستخدم بالفعل في دورة أخرى.");
+        }
+
         if (imageStream != null && !string.IsNullOrEmpty(fileName))
         {
             dto.ImageUrl = await _fileStorageService.SaveFileAsync(imageStream, fileName, "animals");

@@ -37,5 +37,6 @@ public class CycleDto
     public decimal? BreederPayout { get; set; }
 
     public List<FatteningStageDto> Stages { get; set; } = new();
+    public List<string> AnimalRegistrationNumbers { get; set; } = new();
     public List<string> MandatoryVaccines { get; set; } = new();
 }

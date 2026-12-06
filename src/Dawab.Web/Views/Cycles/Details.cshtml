@@ -94,6 +94,31 @@
         </div>
     </div>
 
+    @if (Context.Session.GetString("UserRole") == "Admin"
+        || (Context.Session.GetString("UserRole") == "Breeder" && Context.Session.GetString("UserId") == Model.Cycle.BreederId.ToString()))
+    {
+        <section class="rounded-3xl border border-blue-100 bg-blue-50/50 p-6 sm:p-8">
+            <h2 class="font-black text-gray-900">أرقام التسجيل البيطري للرؤوس</h2>
+            <p class="mt-1 text-xs text-gray-600">الأرقام المسجلة في أوراق الهيئة العامة للخدمات البيطرية.</p>
+            @if (Model.Cycle.AnimalRegistrationNumbers.Any())
+            {
+                <ul class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    @for (var index = 0; index < Model.Cycle.AnimalRegistrationNumbers.Count; index++)
+                    {
+                        <li class="rounded-xl border border-blue-100 bg-white px-4 py-3 text-sm">
+                            <span class="text-gray-500">الرأس @(index + 1):</span>
+                            <strong class="ms-1 font-mono text-gray-900">@Model.Cycle.AnimalRegistrationNumbers[index]</strong>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="mt-3 text-xs text-gray-500">لا توجد أرقام تسجيل محفوظة لهذه الدورة.</p>
+            }
+        </section>
+    }
+
     <!-- Fattening Feeding & Veterinary Care Plan -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <!-- Feeding Stages -->

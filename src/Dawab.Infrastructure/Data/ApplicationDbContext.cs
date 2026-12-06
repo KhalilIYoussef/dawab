@@ -17,6 +17,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<KycDocument> KycDocuments => Set<KycDocument>();
     public DbSet<Cycle> Cycles => Set<Cycle>();
     public DbSet<FatteningStage> FatteningStages => Set<FatteningStage>();
+    public DbSet<CycleAnimalRegistration> CycleAnimalRegistrations => Set<CycleAnimalRegistration>();
     public DbSet<CycleVaccinePlan> CycleVaccinePlans => Set<CycleVaccinePlan>();
     public DbSet<Investment> Investments => Set<Investment>();
     public DbSet<ContractHead> ContractHeads => Set<ContractHead>();

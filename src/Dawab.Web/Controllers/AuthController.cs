@@ -2,17 +2,21 @@ using Dawab.Application.Common.Interfaces;
 using Dawab.Application.DTOs.Auth;
 using Dawab.Domain.Enums;
 using Dawab.Web.ViewModels;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace Dawab.Web.Controllers;
 
 public class AuthController : Controller
 {
     private readonly IAuthService _authService;
+    private readonly IAuthenticationSchemeProvider _schemeProvider;
 
-    public AuthController(IAuthService authService)
+    public AuthController(IAuthService authService, IAuthenticationSchemeProvider schemeProvider)
     {
         _authService = authService;
+        _schemeProvider = schemeProvider;
     }
 
     [HttpGet]
@@ -51,6 +55,55 @@ public class AuthController : Controller
     }
 
     [HttpGet]
+    public IActionResult GoogleLogin()
+    {
+        var scheme = _schemeProvider.GetSchemeAsync("Google").GetAwaiter().GetResult();
+        if (scheme == null)
+        {
+            TempData["ErrorMessage"] = "تسجيل الدخول عبر Google غير مفعل حتى إعداد مفاتيح الخدمة.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        return Challenge(new AuthenticationProperties
+        {
+            RedirectUri = Url.Action(nameof(GoogleCallback))
+        }, "Google");
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GoogleCallback()
+    {
+        var result = await HttpContext.AuthenticateAsync("GoogleCookie");
+        if (!result.Succeeded)
+        {
+            TempData["ErrorMessage"] = "تعذر التحقق من حساب Google.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        var email = result.Principal?.FindFirstValue(ClaimTypes.Email);
+        var name = result.Principal?.FindFirstValue(ClaimTypes.Name) ?? "مستخدم Google";
+        var picture = result.Principal?.FindFirst("picture")?.Value;
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            TempData["ErrorMessage"] = "تعذر الحصول على البريد الإلكتروني من حساب Google.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        var auth = await _authService.LoginWithGoogleAsync(email, name, picture);
+        if (auth == null)
+        {
+            TempData["ErrorMessage"] = "لا يوجد حساب مرتبط بهذا البريد الإلكتروني. أنشئ حساباً ثم اربطه بتوثيق المنصة.";
+            return RedirectToAction(nameof(Register));
+        }
+
+        HttpContext.Session.SetString("UserId", auth.UserId.ToString());
+        HttpContext.Session.SetString("UserName", auth.Name);
+        HttpContext.Session.SetString("UserRole", auth.Role.ToString());
+        TempData["SuccessMessage"] = $"مرحباً بعودتك يا {auth.Name}!";
+        return RedirectToRoleDashboard(auth.Role);
+    }
+
+    [HttpGet]
     public IActionResult Register(string? role)
     {
         var selectedRole = Enum.TryParse<UserRole>(role, true, out var parsedRole)
@@ -81,6 +134,7 @@ public class AuthController : Controller
             {
                 Name = model.Name,
                 Phone = model.Phone,
+                Email = model.Email,
                 Password = model.Password,
                 Role = model.Role,
                 Governorate = model.Governorate,

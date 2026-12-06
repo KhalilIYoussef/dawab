@@ -11,11 +11,13 @@ public class AdminController : Controller
 {
     private readonly IAdminService _adminService;
     private readonly ICycleService _cycleService;
+    private readonly IFileStorageService _fileStorage;
 
-    public AdminController(IAdminService adminService, ICycleService cycleService)
+    public AdminController(IAdminService adminService, ICycleService cycleService, IFileStorageService fileStorage)
     {
         _adminService = adminService;
         _cycleService = cycleService;
+        _fileStorage = fileStorage;
     }
 
     [HttpGet]
@@ -30,6 +32,45 @@ public class AdminController : Controller
     {
         var model = await _adminService.GetUserReviewAsync(id);
         return model == null ? NotFound() : View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> ReviewUserDocument(Guid id, string documentType)
+    {
+        var user = await _adminService.GetUserReviewAsync(id);
+        if (user == null)
+        {
+            return NotFound();
+        }
+
+        var path = documentType switch
+        {
+            "IdCardFront" => user.IdCardFrontUrl,
+            "IdCardBack" => user.IdCardBackUrl,
+            "CriminalRecord" => user.CriminalRecordUrl,
+            "FarmDocuments" => user.FarmDocumentsUrl,
+            "AgriculturalCard" => user.AgriculturalCardUrl,
+            "Contract" => user.ContractUrl,
+            _ => null
+        };
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return NotFound();
+        }
+
+        if (path.StartsWith("/uploads/", StringComparison.Ordinal))
+        {
+            return Redirect(path);
+        }
+
+        var file = await _fileStorage.GetPrivateFileAsync(path);
+        if (file == null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        return File(file.Content, file.ContentType);
     }
 
     [HttpPost]
@@ -47,7 +88,7 @@ public class AdminController : Controller
             : await _adminService.RejectUserAsync(id, reason!.Trim());
         TempData[updated ? "SuccessMessage" : "ErrorMessage"] = updated
             ? approve ? "تم اعتماد التوثيق وتفعيل الحساب." : "تم رفض التوثيق وحفظ سبب الرفض."
-            : "تعذر تحديث حالة التوثيق؛ تأكد من وجود المستخدم.";
+            : "تعذر اعتماد التوثيق؛ تأكد من اكتمال بيانات ومستندات المستخدم ومراجعتها أولاً.";
         return RedirectToAction(nameof(ReviewUser), new { id });
     }
 
@@ -80,7 +121,7 @@ public class AdminController : Controller
             DefaultInitialWeight = model.DefaultInitialWeight,
             DefaultTargetWeight = model.DefaultTargetWeight,
             DefaultPricePerHead = model.DefaultPricePerHead,
-            DefaultBarnInsuranceCost = model.DefaultBarnInsuranceCost,
+            DefaultBarnInsuranceRate = model.DefaultBarnInsuranceRate,
             DefaultDurationDays = model.DefaultDurationDays
         });
         TempData[added ? "SuccessMessage" : "ErrorMessage"] = added
@@ -108,7 +149,7 @@ public class AdminController : Controller
             DefaultInitialWeight = model.DefaultInitialWeight,
             DefaultTargetWeight = model.DefaultTargetWeight,
             DefaultPricePerHead = model.DefaultPricePerHead,
-            DefaultBarnInsuranceCost = model.DefaultBarnInsuranceCost,
+            DefaultBarnInsuranceRate = model.DefaultBarnInsuranceRate,
             DefaultDurationDays = model.DefaultDurationDays
         });
         TempData[updated ? "SuccessMessage" : "ErrorMessage"] = updated
@@ -149,6 +190,17 @@ public class AdminController : Controller
     {
         await _adminService.VerifyPhysicalPapersAsync(breederId);
         TempData["SuccessMessage"] = "تم تأكيد وصول الأوراق المادية والفيش الجنائي وتوثيق المربي بنجاح.";
+        return RedirectToDashboardTab(tab);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateBreederCapacity(Guid breederId, int spaceLimit, string tab = "users")
+    {
+        var updated = await _adminService.UpdateBreederCapacityAsync(breederId, spaceLimit);
+        TempData[updated ? "SuccessMessage" : "ErrorMessage"] = updated
+            ? "تم تحديث الطاقة الاستيعابية للمربي."
+            : "تعذر تحديث السعة؛ لا يمكن أن تقل عن عدد الرؤوس المشغولة حالياً.";
         return RedirectToDashboardTab(tab);
     }
 

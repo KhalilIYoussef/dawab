@@ -1,6 +1,6 @@
 using Dawab.Application.Common.Interfaces;
 using Dawab.Application.DTOs.Cycles;
-using Dawab.Application.DTOs.Logs;
+using Dawab.Application.DTOs.CycleLogs;
 using Dawab.Domain.Enums;
 using Dawab.Web.Filters;
 using Dawab.Web.ViewModels;
@@ -21,10 +21,15 @@ public class BreederController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Dashboard()
+    public async Task<IActionResult> Dashboard(string? cycleStatus)
     {
         var breederId = GetCurrentBreederId();
         var model = await _breederService.GetDashboardDataAsync(breederId);
+        var selectedStatus = Enum.TryParse<CycleStatus>(cycleStatus, true, out var parsedStatus)
+            && Enum.IsDefined(typeof(CycleStatus), parsedStatus)
+                ? parsedStatus
+                : (CycleStatus?)null;
+        ViewData["CycleStatus"] = selectedStatus?.ToString();
         return View(model);
     }
 
@@ -57,6 +62,7 @@ public class BreederController : Controller
         model.TargetWeight = model.Animals[0].DefaultTargetWeight;
         model.StartPricePerHead = model.Animals[0].DefaultPricePerHead;
         model.ExpectedDurationDays = model.Animals[0].DefaultDurationDays;
+        model.AnimalRegistrationNumbers = new List<string> { string.Empty };
         model.Stages = new List<FatteningStageDto> { new() };
         model.VaccineNames = new List<string> { string.Empty };
         return View(model);
@@ -64,6 +70,7 @@ public class BreederController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [RequestSizeLimit(6 * 1024 * 1024)]
     public async Task<IActionResult> CreateCycle(CreateCycleViewModel model, IFormFile? imageFile)
     {
         var breederId = GetCurrentBreederId();
@@ -76,6 +83,16 @@ public class BreederController : Controller
 
         model.Stages ??= new List<FatteningStageDto>();
         model.VaccineNames ??= new List<string>();
+        model.AnimalRegistrationNumbers ??= new List<string>();
+
+        if (imageFile == null || imageFile.Length == 0)
+        {
+            ModelState.AddModelError(string.Empty, "يجب إرفاق صورة للحيوانات عند إنشاء دورة التسمين.");
+        }
+        else if (imageFile.Length > 5 * 1024 * 1024 || !await IsSupportedCycleImageAsync(imageFile))
+        {
+            ModelState.AddModelError(string.Empty, "يجب أن تكون الصورة ملف JPG أو PNG أو WebP صالحاً وبحجم لا يتجاوز 5 ميجابايت.");
+        }
         if (!model.Animals.Any(animal => animal.Id == model.AnimalId))
         {
             ModelState.AddModelError(nameof(model.AnimalId), "نوع الحيوان لم يعد متاحاً. اختر نوعاً نشطاً من القائمة.");
@@ -97,6 +114,7 @@ public class BreederController : Controller
             ExpectedDurationDays = model.ExpectedDurationDays,
             Description = model.Description,
             IsBarnInsured = model.IsBarnInsured,
+            AnimalRegistrationNumbers = model.AnimalRegistrationNumbers,
             Stages = model.Stages.Where(stage => !string.IsNullOrWhiteSpace(stage.StageName)).Select((stage, index) =>
             {
                 stage.StageOrder = index + 1;
@@ -114,7 +132,7 @@ public class BreederController : Controller
         {
             await _breederService.CreateCycleAsync(breederId, dto, null, null);
         }
-        TempData["SuccessMessage"] = "تم إضافة دورة التسمين الجديدة بنجاح! سيتم مراجعتها واعتمادها من الإدارة لطرحها للمستثمرين.";
+        TempData["SuccessMessage"] = "تم إرسال الأوراق وطلب الدورة بنجاح. أصبحت الدورة في حالة «قيد المراجعة» وستظهر للإدارة فوراً للاعتماد أو طلب التعديلات.";
         return RedirectToAction("Dashboard");
     }
 
@@ -158,6 +176,24 @@ public class BreederController : Controller
         await _breederService.AddDailyLogAsync(GetCurrentBreederId(), dto);
         TempData["SuccessMessage"] = "تم تسجيل التقرير اليومي بنجاح!";
         return RedirectToAction("Dashboard");
+    }
+
+    private static async Task<bool> IsSupportedCycleImageAsync(IFormFile imageFile)
+    {
+        var extension = Path.GetExtension(imageFile.FileName);
+        await using var stream = imageFile.OpenReadStream();
+        var header = new byte[12];
+        var bytesRead = await stream.ReadAsync(header);
+        return (extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase)
+                || extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase))
+                && bytesRead >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF
+            || extension.Equals(".png", StringComparison.OrdinalIgnoreCase)
+                && bytesRead >= 8
+                && header.AsSpan(0, 8).SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A })
+            || extension.Equals(".webp", StringComparison.OrdinalIgnoreCase)
+                && bytesRead >= 12
+                && header.AsSpan(0, 4).SequenceEqual("RIFF"u8)
+                && header.AsSpan(8, 4).SequenceEqual("WEBP"u8);
     }
 
     private Guid GetCurrentBreederId()

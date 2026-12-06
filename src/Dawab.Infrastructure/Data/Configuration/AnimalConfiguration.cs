@@ -13,6 +13,6 @@ public class AnimalConfiguration : IEntityTypeConfiguration<Animal>
         builder.Property(animal => animal.DefaultInitialWeight).HasPrecision(18, 2);
         builder.Property(animal => animal.DefaultTargetWeight).HasPrecision(18, 2);
         builder.Property(animal => animal.DefaultPricePerHead).HasPrecision(18, 2);
-        builder.Property(animal => animal.DefaultBarnInsuranceCost).HasPrecision(18, 2);
+        builder.Property(animal => animal.DefaultBarnInsuranceRate).HasPrecision(5, 2);
     }
 }

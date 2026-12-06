@@ -11,6 +11,8 @@ public class KycDocument : BaseEntity
     public string? IdCardFrontUrl { get; set; }
     public string? IdCardBackUrl { get; set; }
     public string? ContractUrl { get; set; }
+    public string? FarmDocumentsUrl { get; set; }
+    public string? AgriculturalCardUrl { get; set; }
     public bool IsVerified { get; set; } = false;
     public string? RejectionReason { get; set; }
     public Guid? ReviewedBy { get; set; }

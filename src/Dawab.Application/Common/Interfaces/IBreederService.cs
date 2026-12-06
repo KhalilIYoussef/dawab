@@ -1,6 +1,6 @@
 using Dawab.Application.DTOs.Cycles;
 using Dawab.Application.DTOs.Dashboard;
-using Dawab.Application.DTOs.Logs;
+using Dawab.Application.DTOs.CycleLogs;
 
 namespace Dawab.Application.Common.Interfaces;
 

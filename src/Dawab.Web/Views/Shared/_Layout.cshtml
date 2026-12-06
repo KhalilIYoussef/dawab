@@ -114,6 +114,7 @@
                     @if (Context.Session.GetString("UserId") == null)
                     {
                         <a asp-controller="Home" asp-action="Onboarding" class="px-3 py-2 rounded-xl hover:text-primary hover:bg-primary-50 transition-colors">ابدأ رحلتك</a>
+                        <a asp-controller="Home" asp-action="Help" class="px-3 py-2 rounded-xl hover:text-primary hover:bg-primary-50 transition-colors">المساعدة والدعم</a>
                     }
                     @if (Context.Session.GetString("UserId") == null || Context.Session.GetString("UserRole") == "Investor")
                     {
@@ -168,6 +169,7 @@
             @if (Context.Session.GetString("UserId") == null)
             {
                 <a asp-controller="Home" asp-action="Onboarding" class="block py-2 text-gray-700 font-bold hover:text-primary">ابدأ رحلتك</a>
+                <a asp-controller="Home" asp-action="Help" class="block py-2 text-gray-700 font-bold hover:text-primary">المساعدة والدعم</a>
             }
             @if (Context.Session.GetString("UserId") == null || Context.Session.GetString("UserRole") == "Investor")
             {
@@ -271,6 +273,7 @@
                     <ul class="space-y-2 text-xs leading-6">
                         <li>راجع شروط ووثائق كل دورة قبل إرسال طلب الاستثمار.</li>
                         <li>الاستثمار في الإنتاج ينطوي على مخاطر ولا تضمن المنصة عائداً.</li>
+                        <li><a asp-controller="Home" asp-action="Help" class="hover:text-white">المساعدة والدعم</a></li>
                     </ul>
                 </div>
 

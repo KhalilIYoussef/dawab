@@ -51,6 +51,8 @@ public class AdminService : IAdminService
                 Governorate = u.BreederProfile != null ? u.BreederProfile.Governorate : null,
                 PhysicalPapersVerified = u.BreederProfile != null && u.BreederProfile.PhysicalPapersVerified,
                 IsKycVerified = u.KycDocument != null && u.KycDocument.IsVerified,
+                SpaceLimit = u.BreederProfile != null ? u.BreederProfile.SpaceLimit : 0,
+                AvailableSpace = u.BreederProfile != null ? u.BreederProfile.AvailableSpace : 0,
                 CreatedAt = u.CreatedAt
             })
             .ToListAsync();
@@ -69,7 +71,7 @@ public class AdminService : IAdminService
                 DefaultInitialWeight = animal.DefaultInitialWeight,
                 DefaultTargetWeight = animal.DefaultTargetWeight,
                 DefaultPricePerHead = animal.DefaultPricePerHead,
-                DefaultBarnInsuranceCost = animal.DefaultBarnInsuranceCost,
+                DefaultBarnInsuranceRate = animal.DefaultBarnInsuranceRate,
                 DefaultDurationDays = animal.DefaultDurationDays,
                 IsActive = animal.IsActive
             })
@@ -130,6 +132,8 @@ public class AdminService : IAdminService
                 IdCardFrontUrl = user.KycDocument != null ? user.KycDocument.IdCardFrontUrl : null,
                 IdCardBackUrl = user.KycDocument != null ? user.KycDocument.IdCardBackUrl : null,
                 ContractUrl = user.KycDocument != null ? user.KycDocument.ContractUrl : null,
+                FarmDocumentsUrl = user.KycDocument != null ? user.KycDocument.FarmDocumentsUrl : null,
+                AgriculturalCardUrl = user.KycDocument != null ? user.KycDocument.AgriculturalCardUrl : null,
                 IsKycVerified = user.KycDocument != null && user.KycDocument.IsVerified,
                 RejectionReason = user.KycDocument != null ? user.KycDocument.RejectionReason : null,
                 ReviewedAt = user.KycDocument != null ? user.KycDocument.ReviewedAt : null,
@@ -151,7 +155,7 @@ public class AdminService : IAdminService
             || animal.DefaultInitialWeight <= 0
             || animal.DefaultTargetWeight <= animal.DefaultInitialWeight
             || animal.DefaultPricePerHead <= 0
-            || animal.DefaultBarnInsuranceCost < 0
+            || animal.DefaultBarnInsuranceRate is < 0 or > 100
             || animal.DefaultDurationDays is < 1 or > 3650)
         {
             return false;
@@ -169,7 +173,7 @@ public class AdminService : IAdminService
             DefaultInitialWeight = animal.DefaultInitialWeight,
             DefaultTargetWeight = animal.DefaultTargetWeight,
             DefaultPricePerHead = animal.DefaultPricePerHead,
-            DefaultBarnInsuranceCost = animal.DefaultBarnInsuranceCost,
+            DefaultBarnInsuranceRate = animal.DefaultBarnInsuranceRate,
             DefaultDurationDays = animal.DefaultDurationDays,
             IsActive = true
         });
@@ -184,7 +188,7 @@ public class AdminService : IAdminService
             || animalDto.DefaultInitialWeight <= 0
             || animalDto.DefaultTargetWeight <= animalDto.DefaultInitialWeight
             || animalDto.DefaultPricePerHead <= 0
-            || animalDto.DefaultBarnInsuranceCost < 0
+            || animalDto.DefaultBarnInsuranceRate is < 0 or > 100
             || animalDto.DefaultDurationDays is < 1 or > 3650)
         {
             return false;
@@ -200,7 +204,7 @@ public class AdminService : IAdminService
         animal.DefaultInitialWeight = animalDto.DefaultInitialWeight;
         animal.DefaultTargetWeight = animalDto.DefaultTargetWeight;
         animal.DefaultPricePerHead = animalDto.DefaultPricePerHead;
-        animal.DefaultBarnInsuranceCost = animalDto.DefaultBarnInsuranceCost;
+        animal.DefaultBarnInsuranceRate = animalDto.DefaultBarnInsuranceRate;
         animal.DefaultDurationDays = animalDto.DefaultDurationDays;
         await _context.SaveChangesAsync();
         return true;
@@ -232,6 +236,32 @@ public class AdminService : IAdminService
     public Task<bool> VerifyPhysicalPapersAsync(Guid breederId)
     {
         return _authService.VerifyBreederPhysicalPapersAsync(breederId, true);
+    }
+
+    public async Task<bool> UpdateBreederCapacityAsync(Guid breederId, int spaceLimit)
+    {
+        if (spaceLimit < 0)
+        {
+            return false;
+        }
+
+        var breederProfile = await _context.BreederProfiles
+            .FirstOrDefaultAsync(profile => profile.UserId == breederId);
+        if (breederProfile == null)
+        {
+            return false;
+        }
+
+        var usedSpace = breederProfile.SpaceLimit - breederProfile.AvailableSpace;
+        if (spaceLimit < usedSpace)
+        {
+            return false;
+        }
+
+        breederProfile.SpaceLimit = spaceLimit;
+        breederProfile.AvailableSpace = spaceLimit - usedSpace;
+        await _context.SaveChangesAsync();
+        return true;
     }
 
     public Task<bool> ApproveCycleAsync(Guid cycleId, Guid adminId)

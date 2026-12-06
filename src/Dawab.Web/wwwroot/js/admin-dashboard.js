@@ -149,7 +149,7 @@ if (animalFormModal instanceof HTMLDialogElement && animalForm instanceof HTMLFo
             document.getElementById("animal-form-initial-weight").value = editing ? button.dataset.initialWeight ?? "" : "";
             document.getElementById("animal-form-target-weight").value = editing ? button.dataset.targetWeight ?? "" : "";
             document.getElementById("animal-form-price").value = editing ? button.dataset.price ?? "" : "";
-            document.getElementById("animal-form-insurance").value = editing ? button.dataset.insurance ?? "750" : "750";
+            document.getElementById("animal-form-insurance").value = editing ? button.dataset.insurance ?? "2.25" : "2.25";
             document.getElementById("animal-form-duration").value = editing ? button.dataset.duration ?? "" : "";
             animalFormModal.showModal();
         });

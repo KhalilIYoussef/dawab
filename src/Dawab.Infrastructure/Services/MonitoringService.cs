@@ -1,5 +1,5 @@
 using Dawab.Application.Common.Interfaces;
-using Dawab.Application.DTOs.Logs;
+using Dawab.Application.DTOs.CycleLogs;
 using Dawab.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 

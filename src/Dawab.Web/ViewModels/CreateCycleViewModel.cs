@@ -14,8 +14,10 @@ public class CreateCycleViewModel : IValidatableObject
     [Range(typeof(decimal), "0.1", "10000", ErrorMessage = "أدخل وزناً مستهدفاً صحيحاً.")]
     public decimal TargetWeight { get; set; }
 
-    [Range(1, 10000, ErrorMessage = "عدد الرؤوس يجب أن يكون واحداً على الأقل.")]
+    [Range(1, 10000, ErrorMessage = "عدد الرؤوس يجب أن يكون بين 1 و10000.")]
     public int TotalHeads { get; set; } = 1;
+
+    public List<string> AnimalRegistrationNumbers { get; set; } = new() { string.Empty };
 
     [Range(typeof(decimal), "1", "100000000", ErrorMessage = "أدخل تكلفة صحيحة للرأس.")]
     public decimal StartPricePerHead { get; set; }
@@ -23,7 +25,6 @@ public class CreateCycleViewModel : IValidatableObject
     [Range(1, 3650, ErrorMessage = "مدة الدورة يجب أن تكون بين يوم و10 سنوات.")]
     public int ExpectedDurationDays { get; set; }
 
-    [Required(ErrorMessage = "اكتب وصفاً للدورة.")]
     [StringLength(2000, ErrorMessage = "الوصف طويل جداً.")]
     public string Description { get; set; } = string.Empty;
 
@@ -43,6 +44,19 @@ public class CreateCycleViewModel : IValidatableObject
         if (TargetWeight <= InitialWeight)
         {
             yield return new ValidationResult("الوزن المستهدف يجب أن يكون أكبر من الوزن الحالي.", new[] { nameof(TargetWeight) });
+        }
+
+        if (AnimalRegistrationNumbers == null || AnimalRegistrationNumbers.Count != TotalHeads)
+        {
+            yield return new ValidationResult("أدخل رقم التسجيل البيطري لكل رأس في الدورة.", new[] { nameof(AnimalRegistrationNumbers) });
+        }
+        else if (AnimalRegistrationNumbers.Any(number => !System.Text.RegularExpressions.Regex.IsMatch(number?.Trim() ?? string.Empty, @"^[A-Za-z0-9/-]{2,40}$")))
+        {
+            yield return new ValidationResult("أرقام التسجيل يجب أن تتكون من 2 إلى 40 حرفاً أو رقماً أو شرطة.", new[] { nameof(AnimalRegistrationNumbers) });
+        }
+        else if (AnimalRegistrationNumbers.Select(number => number.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != AnimalRegistrationNumbers.Count)
+        {
+            yield return new ValidationResult("لا يمكن تكرار رقم التسجيل البيطري في نفس الدورة.", new[] { nameof(AnimalRegistrationNumbers) });
         }
 
         if (Stages == null || !Stages.Any(stage => stage != null && !string.IsNullOrWhiteSpace(stage.StageName)))

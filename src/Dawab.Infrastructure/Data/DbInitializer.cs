@@ -278,7 +278,7 @@ public static class DbInitializer
                     [DefaultInitialWeight] decimal(18,2) NOT NULL,
                     [DefaultTargetWeight] decimal(18,2) NOT NULL,
                     [DefaultPricePerHead] decimal(18,2) NOT NULL,
-                    [DefaultBarnInsuranceCost] decimal(18,2) NOT NULL,
+                    [DefaultBarnInsuranceRate] decimal(5,2) NOT NULL,
                     [DefaultDurationDays] int NOT NULL,
                     [IsActive] bit NOT NULL,
                     [CreatedAt] datetime2 NOT NULL,
@@ -287,9 +287,9 @@ public static class DbInitializer
                 CREATE UNIQUE INDEX [IX_Animals_Name] ON [dbo].[Animals] ([Name]);
             END;
 
-            IF COL_LENGTH(N'dbo.Animals', N'DefaultBarnInsuranceCost') IS NULL
+            IF COL_LENGTH(N'dbo.Animals', N'DefaultBarnInsuranceRate') IS NULL
             BEGIN
-                ALTER TABLE [dbo].[Animals] ADD [DefaultBarnInsuranceCost] decimal(18,2) NOT NULL CONSTRAINT [DF_Animals_DefaultBarnInsuranceCost] DEFAULT (750);
+                ALTER TABLE [dbo].[Animals] ADD [DefaultBarnInsuranceRate] decimal(5,2) NOT NULL CONSTRAINT [DF_Animals_DefaultBarnInsuranceRate] DEFAULT (2.25);
             END;
 
             IF COL_LENGTH(N'dbo.Cycles', N'AnimalId') IS NULL
@@ -331,7 +331,7 @@ public static class DbInitializer
             DefaultInitialWeight = initialWeight,
             DefaultTargetWeight = targetWeight,
             DefaultPricePerHead = pricePerHead,
-            DefaultBarnInsuranceCost = 750m,
+            DefaultBarnInsuranceRate = 2.25m,
             DefaultDurationDays = durationDays,
             IsActive = true
         };

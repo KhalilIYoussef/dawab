@@ -17,13 +17,13 @@
 
             <div class="space-y-1">
                 <label class="block text-xs font-bold text-gray-700">رقم الهاتف</label>
-                <input asp-for="Phone" type="tel" placeholder="010XXXXXXXX" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" required />
+                <input asp-for="Phone" type="tel" inputmode="numeric" pattern="01[0125][0-9]{8}" maxlength="11" autocomplete="tel" placeholder="010XXXXXXXX" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" required />
                 <span asp-validation-for="Phone" class="text-[10px] text-red-500"></span>
             </div>
 
             <div class="space-y-1">
                 <label class="block text-xs font-bold text-gray-700">كلمة المرور</label>
-                <input asp-for="Password" type="password" placeholder="••••••••" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" required />
+                <input asp-for="Password" type="password" maxlength="128" autocomplete="current-password" placeholder="••••••••••" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" required />
                 <span asp-validation-for="Password" class="text-[10px] text-red-500"></span>
             </div>
 
@@ -32,6 +32,10 @@
             </button>
         </form>
 
+        <a asp-action="GoogleLogin" class="flex w-full items-center justify-center gap-2 rounded-2xl border border-gray-200 py-3 text-sm font-bold text-gray-700 hover:bg-gray-50">
+            <span class="text-base text-blue-600">G</span>
+            المتابعة بحساب Google
+        </a>
 
         <div class="text-center text-xs text-gray-500">
             ليس لديك حساب بعد؟ <a asp-action="Register" class="text-primary font-bold hover:underline">أنشئ حساباً جديداً</a>

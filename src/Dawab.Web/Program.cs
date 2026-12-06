@@ -19,6 +19,23 @@ builder.Services.AddSession(options =>
 });
 builder.Services.AddHttpContextAccessor();
 
+var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
+var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+if (!string.IsNullOrWhiteSpace(googleClientId)
+    && !string.IsNullOrWhiteSpace(googleClientSecret)
+    && !googleClientId.StartsWith("YOUR_", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services
+        .AddAuthentication()
+        .AddCookie("GoogleCookie")
+        .AddGoogle("Google", options =>
+        {
+            options.SignInScheme = "GoogleCookie";
+            options.ClientId = googleClientId;
+            options.ClientSecret = googleClientSecret;
+        });
+}
+
 // Register Clean Architecture Application & Infrastructure
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);

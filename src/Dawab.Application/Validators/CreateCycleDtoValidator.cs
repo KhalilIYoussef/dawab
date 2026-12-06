@@ -11,7 +11,17 @@ public class CreateCycleDtoValidator : AbstractValidator<CreateCycleDto>
             .NotEmpty().WithMessage("نوع الحيوان مطلوب");
 
         RuleFor(x => x.TotalHeads)
-            .GreaterThan(0).WithMessage("عدد الرؤوس يجب أن يكون رأس واحدة على الأقل");
+            .InclusiveBetween(1, 10000).WithMessage("عدد الرؤوس يجب أن يكون بين 1 و10000.");
+
+        RuleFor(x => x.AnimalRegistrationNumbers)
+            .Must((dto, numbers) => numbers != null && numbers.Count == dto.TotalHeads)
+            .WithMessage("أدخل رقم التسجيل البيطري لكل رأس في الدورة.");
+        RuleForEach(x => x.AnimalRegistrationNumbers)
+            .Matches(@"^[A-Za-z0-9/-]{2,40}$")
+            .WithMessage("رقم التسجيل يجب أن يتكون من 2 إلى 40 حرفاً أو رقماً أو شرطة.");
+        RuleFor(x => x.AnimalRegistrationNumbers)
+            .Must(numbers => numbers == null || numbers.Select(number => number.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() == numbers.Count)
+            .WithMessage("لا يمكن تكرار رقم التسجيل البيطري في نفس الدورة.");
 
         RuleFor(x => x.InitialWeight)
             .GreaterThan(0).WithMessage("الوزن الابتدائي يجب أن يكون أكبر من الصفر");
@@ -26,6 +36,6 @@ public class CreateCycleDtoValidator : AbstractValidator<CreateCycleDto>
             .InclusiveBetween(1, 3650).WithMessage("مدة الدورة يجب أن تكون بين يوم و10 سنوات");
 
         RuleFor(x => x.Description)
-            .NotEmpty().WithMessage("يرجى كتابة وصف تفصيلي للدورة");
+            .MaximumLength(2000).WithMessage("الوصف لا يجب أن يتجاوز 2000 حرف");
     }
 }

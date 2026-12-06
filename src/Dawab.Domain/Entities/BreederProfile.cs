@@ -15,6 +15,9 @@ public class BreederProfile : BaseEntity
 
     // Physical Verification & Security
     public string? CriminalRecordUrl { get; set; } // الفيش الجنائي
+    public string? FarmDocumentsUrl { get; set; }
+    public string? AgriculturalCardUrl { get; set; }
+    public string? ContractUrl { get; set; }
     public bool PhysicalPapersSent { get; set; } = false;
     public bool PhysicalPapersVerified { get; set; } = false;
     public DateTime? VerifiedAt { get; set; }

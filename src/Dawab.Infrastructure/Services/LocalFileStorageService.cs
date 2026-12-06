@@ -5,14 +5,23 @@ namespace Dawab.Infrastructure.Services;
 public class LocalFileStorageService : IFileStorageService
 {
     private readonly string _baseUploadsPath;
+    private readonly string _privateUploadsPath;
+
+    private static readonly IReadOnlyDictionary<string, string> PrivateContentTypes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        [".jpg"] = "image/jpeg",
+        [".jpeg"] = "image/jpeg",
+        [".png"] = "image/png",
+        [".webp"] = "image/webp",
+        [".pdf"] = "application/pdf"
+    };
 
     public LocalFileStorageService()
     {
         _baseUploadsPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
-        if (!Directory.Exists(_baseUploadsPath))
-        {
-            Directory.CreateDirectory(_baseUploadsPath);
-        }
+        _privateUploadsPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "App_Data", "private-uploads"));
+        Directory.CreateDirectory(_baseUploadsPath);
+        Directory.CreateDirectory(_privateUploadsPath);
     }
 
     public async Task<string> SaveFileAsync(Stream fileStream, string fileName, string folder)
@@ -32,6 +41,65 @@ public class LocalFileStorageService : IFileStorageService
         }
 
         return $"/uploads/{folder}/{uniqueFileName}";
+    }
+
+    public async Task<string> SavePrivateFileAsync(Stream fileStream, string fileName, string folder)
+    {
+        var extension = Path.GetExtension(fileName);
+        if (!PrivateContentTypes.ContainsKey(extension))
+        {
+            throw new InvalidOperationException("نوع الملف الخاص غير مدعوم.");
+        }
+
+        var safeFolder = folder.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar);
+        var targetFolder = GetPrivatePath(safeFolder);
+        Directory.CreateDirectory(targetFolder);
+
+        var storedFileName = $"{Guid.NewGuid():N}{extension.ToLowerInvariant()}";
+        var fullPath = GetPrivatePath(Path.Combine(safeFolder, storedFileName));
+        await using var outputStream = new FileStream(fullPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true);
+        await fileStream.CopyToAsync(outputStream);
+
+        return $"private-uploads/{safeFolder.Replace(Path.DirectorySeparatorChar, '/')}/{storedFileName}";
+    }
+
+    public Task<StoredPrivateFile?> GetPrivateFileAsync(string relativePath)
+    {
+        if (string.IsNullOrWhiteSpace(relativePath) || !relativePath.StartsWith("private-uploads/", StringComparison.Ordinal))
+        {
+            return Task.FromResult<StoredPrivateFile?>(null);
+        }
+
+        var relativeFilePath = relativePath["private-uploads/".Length..].Replace('/', Path.DirectorySeparatorChar);
+        var fullPath = GetPrivatePath(relativeFilePath);
+        if (!File.Exists(fullPath))
+        {
+            return Task.FromResult<StoredPrivateFile?>(null);
+        }
+
+        var extension = Path.GetExtension(fullPath);
+        if (!PrivateContentTypes.TryGetValue(extension, out var contentType))
+        {
+            return Task.FromResult<StoredPrivateFile?>(null);
+        }
+
+        Stream content = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true);
+        var file = new StoredPrivateFile(content, contentType, $"document{extension.ToLowerInvariant()}");
+        return Task.FromResult<StoredPrivateFile?>(file);
+    }
+
+    private string GetPrivatePath(string relativePath)
+    {
+        var fullPath = Path.GetFullPath(Path.Combine(_privateUploadsPath, relativePath));
+        var pathPrefix = _privateUploadsPath.EndsWith(Path.DirectorySeparatorChar)
+            ? _privateUploadsPath
+            : _privateUploadsPath + Path.DirectorySeparatorChar;
+        if (!fullPath.StartsWith(pathPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("مسار الملف خارج مجلد التخزين الخاص.");
+        }
+
+        return fullPath;
     }
 
     public Task<bool> DeleteFileAsync(string relativePath)

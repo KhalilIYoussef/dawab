@@ -15,5 +15,6 @@ public class CreateCycleDto
     public bool IsBarnInsured { get; set; } = true;
 
     public List<FatteningStageDto> Stages { get; set; } = new();
+    public List<string> AnimalRegistrationNumbers { get; set; } = new();
     public List<string> VaccineNames { get; set; } = new();
 }

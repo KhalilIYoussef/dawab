@@ -90,10 +90,62 @@
                     </div>
                 </div>
             }
+            @if (!string.IsNullOrWhiteSpace(Model.KycDocument?.RejectionReason))
+            {
+                <div class="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+                    <strong>مطلوب استكمال أو تصحيح:</strong> @Model.KycDocument.RejectionReason
+                </div>
+            }
             @if (!isKycVerified)
             {
-                <p class="text-xs text-gray-500 leading-relaxed">لرفع مستندات أو تحديث بيانات التوثيق، يرجى التواصل مع إدارة المنصة.</p>
+                <p class="text-xs text-gray-500 leading-relaxed">أكمل مستندات التوثيق من النموذج أدناه، وستراجعها الإدارة.</p>
             }
         </section>
     </div>
+
+    @if (Model.Role == Dawab.Domain.Enums.UserRole.Breeder)
+    {
+        <section class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
+            <h3 class="font-black text-gray-900 text-lg mb-5 flex items-center gap-2">
+                <i data-lucide="file-up" class="w-5 h-5 text-primary"></i>
+                مستندات التوثيق للمربي
+            </h3>
+            <form asp-action="SubmitBreederDocuments" asp-controller="Account" method="post" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                @Html.AntiForgeryToken()
+                <label class="text-xs font-bold text-gray-700">الرقم القومي
+                    <input name="nationalId" pattern="[0-9]{14}" maxlength="14" inputmode="numeric" value="@(Model.KycDocument?.NationalId ?? string.Empty)" required class="mt-2 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm" />
+                </label>
+                <label class="text-xs font-bold text-gray-700">رقم IBAN المصري
+                    <input name="iban" pattern="[Ee][Gg][0-9]{27}" maxlength="29" value="@(Model.KycDocument?.Iban ?? string.Empty)" required class="mt-2 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm uppercase" />
+                </label>
+                <label class="text-xs font-bold text-gray-700">صورة البطاقة - الوجه الأمامي
+                    @if (!string.IsNullOrWhiteSpace(Model.KycDocument?.IdCardFrontUrl)) { <a asp-action="Document" asp-route-documentType="IdCardFront" class="mt-1 block text-primary underline">عرض المستند الحالي</a> }
+                    <input name="idCardFront" type="file" accept=".jpg,.jpeg,.png,.pdf,.webp" @((string.IsNullOrWhiteSpace(Model.KycDocument?.IdCardFrontUrl)) ? "required" : null) class="mt-2 w-full text-xs text-gray-500" />
+                </label>
+                <label class="text-xs font-bold text-gray-700">صورة البطاقة - الوجه الخلفي
+                    @if (!string.IsNullOrWhiteSpace(Model.KycDocument?.IdCardBackUrl)) { <a asp-action="Document" asp-route-documentType="IdCardBack" class="mt-1 block text-primary underline">عرض المستند الحالي</a> }
+                    <input name="idCardBack" type="file" accept=".jpg,.jpeg,.png,.pdf,.webp" @((string.IsNullOrWhiteSpace(Model.KycDocument?.IdCardBackUrl)) ? "required" : null) class="mt-2 w-full text-xs text-gray-500" />
+                </label>
+                <label class="text-xs font-bold text-gray-700">الفيش الجنائي
+                    @if (!string.IsNullOrWhiteSpace(Model.BreederProfile?.CriminalRecordUrl)) { <a asp-action="Document" asp-route-documentType="CriminalRecord" class="mt-1 block text-primary underline">عرض المستند الحالي</a> }
+                    <input name="criminalRecord" type="file" accept=".jpg,.jpeg,.png,.pdf,.webp" @((string.IsNullOrWhiteSpace(Model.BreederProfile?.CriminalRecordUrl)) ? "required" : null) class="mt-2 w-full text-xs text-gray-500" />
+                </label>
+                <label class="text-xs font-bold text-gray-700">مستندات المزرعة
+                    @if (!string.IsNullOrWhiteSpace(Model.BreederProfile?.FarmDocumentsUrl)) { <a asp-action="Document" asp-route-documentType="FarmDocuments" class="mt-1 block text-primary underline">عرض المستند الحالي</a> }
+                    <input name="farmDocuments" type="file" accept=".jpg,.jpeg,.png,.pdf,.webp" @((string.IsNullOrWhiteSpace(Model.BreederProfile?.FarmDocumentsUrl)) ? "required" : null) class="mt-2 w-full text-xs text-gray-500" />
+                </label>
+                <label class="text-xs font-bold text-gray-700">بطاقة الحيازة الزراعية / الميزانية
+                    @if (!string.IsNullOrWhiteSpace(Model.BreederProfile?.AgriculturalCardUrl)) { <a asp-action="Document" asp-route-documentType="AgriculturalCard" class="mt-1 block text-primary underline">عرض المستند الحالي</a> }
+                    <input name="agriculturalCard" type="file" accept=".jpg,.jpeg,.png,.pdf,.webp" @((string.IsNullOrWhiteSpace(Model.BreederProfile?.AgriculturalCardUrl)) ? "required" : null) class="mt-2 w-full text-xs text-gray-500" />
+                </label>
+                <label class="text-xs font-bold text-gray-700 md:col-span-2">عقد التمليك
+                    @if (!string.IsNullOrWhiteSpace(Model.BreederProfile?.ContractUrl)) { <a asp-action="Document" asp-route-documentType="Contract" class="mt-1 block text-primary underline">عرض المستند الحالي</a> }
+                    <input name="contractDocument" type="file" accept=".jpg,.jpeg,.png,.pdf,.webp" @((string.IsNullOrWhiteSpace(Model.BreederProfile?.ContractUrl)) ? "required" : null) class="mt-2 w-full text-xs text-gray-500" />
+                </label>
+                <div class="md:col-span-2 flex justify-end">
+                    <button type="submit" class="rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white">حفظ وإرسال للمراجعة</button>
+                </div>
+            </form>
+        </section>
+    }
 </div>

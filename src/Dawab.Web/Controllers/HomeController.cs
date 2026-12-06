@@ -60,6 +60,12 @@ public class HomeController : Controller
         return View();
     }
 
+    [HttpGet]
+    public IActionResult Help()
+    {
+        return View();
+    }
+
     public IActionResult Privacy()
     {
         return View();

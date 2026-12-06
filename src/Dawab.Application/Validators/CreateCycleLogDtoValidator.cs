@@ -1,4 +1,4 @@
-using Dawab.Application.DTOs.Logs;
+using Dawab.Application.DTOs.CycleLogs;
 using FluentValidation;
 
 namespace Dawab.Application.Validators;

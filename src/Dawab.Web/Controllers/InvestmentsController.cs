@@ -70,6 +70,18 @@ public class InvestmentsController : Controller
     [HttpGet]
     public async Task<IActionResult> InvestModal(Guid cycleId)
     {
+        if (!Guid.TryParse(HttpContext.Session.GetString("UserId"), out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var investor = await _context.Users.AsNoTracking()
+            .SingleOrDefaultAsync(user => user.Id == userId && user.Role == UserRole.Investor);
+        if (investor?.Status != UserStatus.Active)
+        {
+            return PartialView("_InvestmentBlockedPartial");
+        }
+
         var cycle = await _cycleService.GetCycleByIdAsync(cycleId);
         if (cycle == null || cycle.Status != CycleStatus.Funding || cycle.RemainingFunding <= 0)
         {

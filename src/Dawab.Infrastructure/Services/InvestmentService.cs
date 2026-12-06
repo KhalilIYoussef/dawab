@@ -39,6 +39,15 @@ public class InvestmentService : IInvestmentService
 
     public async Task<InvestmentDto> CreateInvestmentAsync(Guid investorId, CreateInvestmentDto dto)
     {
+        var isActiveInvestor = await _context.Users.AnyAsync(user =>
+            user.Id == investorId
+            && user.Role == UserRole.Investor
+            && user.Status == UserStatus.Active);
+        if (!isActiveInvestor)
+        {
+            throw new InvalidOperationException("يجب تفعيل حسابك من الإدارة قبل إرسال طلب استثمار.");
+        }
+
         var cycle = await _context.Cycles.FirstOrDefaultAsync(c => c.Id == dto.CycleId);
         if (cycle == null)
         {

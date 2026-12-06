@@ -5,6 +5,7 @@ using Dawab.Domain.Enums;
 using Dawab.Web.Filters;
 using Dawab.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Dawab.Web.Controllers;
 
@@ -13,11 +14,19 @@ public class BreederController : Controller
 {
     private readonly IBreederService _breederService;
     private readonly ICycleService _cycleService;
+    private readonly IApplicationDbContext _context;
+    private readonly IFileStorageService _fileStorageService;
 
-    public BreederController(IBreederService breederService, ICycleService cycleService)
+    public BreederController(
+        IBreederService breederService,
+        ICycleService cycleService,
+        IApplicationDbContext context,
+        IFileStorageService fileStorageService)
     {
         _breederService = breederService;
         _cycleService = cycleService;
+        _context = context;
+        _fileStorageService = fileStorageService;
     }
 
     [HttpGet]
@@ -70,8 +79,8 @@ public class BreederController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [RequestSizeLimit(6 * 1024 * 1024)]
-    public async Task<IActionResult> CreateCycle(CreateCycleViewModel model, IFormFile? imageFile)
+    [RequestSizeLimit(27 * 1024 * 1024)]
+    public async Task<IActionResult> CreateCycle(CreateCycleViewModel model, IFormFile? imageFile, List<IFormFile>? contractImages)
     {
         var breederId = GetCurrentBreederId();
         model.Animals = await _cycleService.GetAvailableAnimalsAsync();
@@ -85,6 +94,23 @@ public class BreederController : Controller
         model.VaccineNames ??= new List<string>();
         model.AnimalRegistrationNumbers ??= new List<string>();
         model.AnimalAgeMonths ??= new List<int?>();
+        contractImages ??= new List<IFormFile>();
+
+        if (contractImages.Count is < 1 or > 8)
+        {
+            ModelState.AddModelError(string.Empty, "ارفع من صورة واحدة إلى 8 صور لصفحات العقد الموقّع.");
+        }
+        else
+        {
+            foreach (var contractImage in contractImages)
+            {
+                if (contractImage.Length == 0 || contractImage.Length > 2_500_000 || !await IsSupportedCycleImageAsync(contractImage))
+                {
+                    ModelState.AddModelError(string.Empty, "كل صفحة عقد يجب أن تكون JPG أو PNG أو WebP صالحة وبحجم لا يتجاوز 2.5 ميجابايت.");
+                    break;
+                }
+            }
+        }
 
         if (imageFile == null || imageFile.Length == 0)
         {
@@ -101,6 +127,11 @@ public class BreederController : Controller
 
         if (!ModelState.IsValid)
         {
+            TempData["ErrorMessage"] = string.Join(" ", ModelState.Values
+                .SelectMany(value => value.Errors)
+                .Select(error => error.ErrorMessage)
+                .Where(message => !string.IsNullOrWhiteSpace(message))
+                .Distinct());
             return View(model);
         }
 
@@ -125,17 +156,84 @@ public class BreederController : Controller
             VaccineNames = model.VaccineNames.Where(vaccine => !string.IsNullOrWhiteSpace(vaccine)).ToList()
         };
 
-        if (imageFile is { Length: > 0 })
+        var contractStreams = contractImages
+            .Select(file => (Stream: file.OpenReadStream(), FileName: file.FileName))
+            .ToList();
+        try
         {
-            await using var stream = imageFile.OpenReadStream();
-            await _breederService.CreateCycleAsync(breederId, dto, stream, imageFile.FileName);
+            CycleDto createdCycle;
+            if (imageFile is { Length: > 0 })
+            {
+                await using var stream = imageFile.OpenReadStream();
+                createdCycle = await _breederService.CreateCycleAsync(breederId, dto, stream, imageFile.FileName, contractStreams);
+            }
+            else
+            {
+                createdCycle = await _breederService.CreateCycleAsync(breederId, dto, null, null, contractStreams);
+            }
+
+            TempData["SuccessMessage"] = "تم إرسال طلب الدورة بنجاح، ورقم العقد أُنشئ تلقائيًا. الدورة الآن قيد المراجعة.";
+            return RedirectToAction("Details", "Cycles", new { id = createdCycle.Id });
         }
-        else
+        catch (InvalidOperationException ex)
         {
-            await _breederService.CreateCycleAsync(breederId, dto, null, null);
+            ModelState.AddModelError(string.Empty, ex.Message);
+            TempData["ErrorMessage"] = ex.Message;
+            return View(model);
         }
-        TempData["SuccessMessage"] = "تم إرسال الأوراق وطلب الدورة بنجاح. أصبحت الدورة في حالة «قيد المراجعة» وستظهر للإدارة فوراً للاعتماد أو طلب التعديلات.";
-        return RedirectToAction("Dashboard");
+        finally
+        {
+            foreach (var contractStream in contractStreams)
+            {
+                await contractStream.Stream.DisposeAsync();
+            }
+        }
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [RequestSizeLimit(27 * 1024 * 1024)]
+    public async Task<IActionResult> UploadCycleContract(Guid cycleId, List<IFormFile>? contractImages)
+    {
+        var breederId = GetCurrentBreederId();
+        var cycle = await _context.Cycles
+            .Include(item => item.ContractDocuments)
+            .SingleOrDefaultAsync(item => item.Id == cycleId && item.BreederId == breederId);
+        if (cycle == null || cycle.Status != CycleStatus.Pending || cycle.ContractDocuments.Count > 0)
+        {
+            return NotFound();
+        }
+
+        contractImages ??= new List<IFormFile>();
+        if (contractImages.Count is < 1 or > 8)
+        {
+            TempData["ErrorMessage"] = "ارفع من صورة واحدة إلى 8 صور لصفحات العقد.";
+            return RedirectToAction("Details", "Cycles", new { id = cycleId });
+        }
+
+        foreach (var contractImage in contractImages)
+        {
+            if (contractImage.Length == 0 || contractImage.Length > 2_500_000 || !await IsSupportedCycleImageAsync(contractImage))
+            {
+                TempData["ErrorMessage"] = "كل صفحة عقد يجب أن تكون JPG أو PNG أو WebP صالحة وبحجم لا يتجاوز 2.5 ميجابايت.";
+                return RedirectToAction("Details", "Cycles", new { id = cycleId });
+            }
+        }
+
+        for (var index = 0; index < contractImages.Count; index++)
+        {
+            await using var stream = contractImages[index].OpenReadStream();
+            var fileUrl = await _fileStorageService.SavePrivateFileAsync(stream, contractImages[index].FileName, "cycle-contracts");
+            cycle.ContractDocuments.Add(new Dawab.Domain.Entities.CycleContractDocument
+            {
+                PageNumber = index + 1,
+                FileUrl = fileUrl
+            });
+        }
+
+        await _context.SaveChangesAsync();
+        TempData["SuccessMessage"] = "تم رفع العقد وإرفاق صفحاته بالدورة لإرسالها للمراجعة.";
+        return RedirectToAction("Details", "Cycles", new { id = cycleId });
     }
 
     // HTMX: Open Add Log Modal

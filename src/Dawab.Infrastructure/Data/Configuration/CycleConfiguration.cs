@@ -17,5 +17,14 @@ public class CycleConfiguration : IEntityTypeConfiguration<Cycle>
             .WithMany(user => user.BreederCycles)
             .HasForeignKey(cycle => cycle.BreederId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Property(cycle => cycle.ContractNumber)
+            .HasMaxLength(50)
+            .HasDefaultValueSql("CONCAT('DW-', YEAR(SYSUTCDATETIME()), '-', REPLACE(CONVERT(varchar(36), NEWID()), '-', ''))")
+            .ValueGeneratedOnAdd()
+            .IsRequired();
+
+        builder.HasIndex(cycle => cycle.ContractNumber)
+            .IsUnique();
     }
 }

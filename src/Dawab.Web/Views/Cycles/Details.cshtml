@@ -100,6 +100,35 @@
         <section class="rounded-3xl border border-blue-100 bg-blue-50/50 p-6 sm:p-8">
             <h2 class="font-black text-gray-900">بيانات الحيوانات المسجلة للدورة</h2>
             <p class="mt-1 text-xs text-gray-600">نوع الحيوان: @Model.Cycle.AnimalType. أرقام التسجيل من سجلات الهيئة العامة للخدمات البيطرية.</p>
+            <div class="mt-4 rounded-xl border border-amber-100 bg-white p-4">
+                <p class="text-sm font-bold text-gray-800">رقم عقد المربي: <span class="font-mono">@Model.Cycle.ContractNumber</span></p>
+                @if (Model.Cycle.ContractDocumentCount > 0)
+                {
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        @for (var pageNumber = 1; pageNumber <= Model.Cycle.ContractDocumentCount; pageNumber++)
+                        {
+                            <a asp-controller="Cycles" asp-action="DownloadContractPage" asp-route-cycleId="@Model.Cycle.Id" asp-route-page="@pageNumber" class="rounded-lg bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900 hover:bg-amber-100">تنزيل صفحة العقد @pageNumber</a>
+                        }
+                    </div>
+                }
+                else if (Model.Cycle.Status == CycleStatus.Pending && Context.Session.GetString("UserRole") == "Breeder")
+                {
+                    <form asp-controller="Breeder" asp-action="UploadCycleContract" method="post" enctype="multipart/form-data" class="mt-4 space-y-3 rounded-xl bg-amber-50 p-4">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="cycleId" value="@Model.Cycle.Id" />
+                        <p class="text-xs font-bold text-amber-900">رقم العقد يُنشأ تلقائيًا في قاعدة البيانات. ارفع صفحات العقد الموقّع لإكمال المراجعة.</p>
+                        <label class="block text-xs font-semibold text-gray-700">صور صفحات العقد الموقّع
+                            <input type="file" name="contractImages" accept="image/jpeg,image/png,image/webp" multiple required class="mt-1 w-full text-xs" />
+                        </label>
+                        <p class="text-[11px] text-gray-500">من صورة واحدة إلى 8 صور، بحد أقصى 2.5 ميجابايت للصورة.</p>
+                        <button type="submit" class="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-white">رفع العقد</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="mt-2 text-xs text-red-600">لم تُرفع صور العقد لهذه الدورة.</p>
+                }
+            </div>
             @if (Model.Cycle.AnimalRegistrationNumbers.Any())
             {
                 <ul class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">

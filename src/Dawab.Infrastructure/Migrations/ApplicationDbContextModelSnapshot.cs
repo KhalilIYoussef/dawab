@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206083714_AddAnimalAgeInMonths";
+    public override string LastMigrationId => "20261206094928_GenerateCycleContractNumbers";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -247,6 +247,13 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("BreederId")
                     .HasColumnType("uniqueidentifier");
 
+                b.Property<string>("ContractNumber")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)")
+                    .HasDefaultValueSql("CONCAT('DW-', YEAR(SYSUTCDATETIME()), '-', REPLACE(CONVERT(varchar(36), NEWID()), '-', ''))");
+
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("datetime2");
 
@@ -306,6 +313,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("BreederId");
 
+                b.HasIndex("ContractNumber")
+                    .IsUnique();
+
                 b.ToTable("Cycles");
             });
 
@@ -340,6 +350,37 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("CycleAnimalRegistrations");
+            });
+
+        modelBuilder.Entity("Dawab.Domain.Entities.CycleContractDocument", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("CycleId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("FileUrl")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<int>("PageNumber")
+                    .HasColumnType("int");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CycleId", "PageNumber")
+                    .IsUnique();
+
+                b.ToTable("CycleContractDocuments");
             });
 
         modelBuilder.Entity("Dawab.Domain.Entities.CycleLog", b =>
@@ -999,6 +1040,17 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Cycle");
             });
 
+        modelBuilder.Entity("Dawab.Domain.Entities.CycleContractDocument", b =>
+            {
+                b.HasOne("Dawab.Domain.Entities.Cycle", "Cycle")
+                    .WithMany("ContractDocuments")
+                    .HasForeignKey("CycleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Cycle");
+            });
+
         modelBuilder.Entity("Dawab.Domain.Entities.CycleLog", b =>
             {
                 b.HasOne("Dawab.Domain.Entities.Cycle", "Cycle")
@@ -1182,6 +1234,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("AiAssessments");
 
                 b.Navigation("AnimalRegistrations");
+
+                b.Navigation("ContractDocuments");
 
                 b.Navigation("FatteningStages");
 

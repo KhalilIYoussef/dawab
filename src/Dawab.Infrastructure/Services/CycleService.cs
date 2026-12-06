@@ -40,6 +40,7 @@ public class CycleService : ICycleService
         var query = _context.Cycles
             .Include(c => c.Breeder)
                 .ThenInclude(b => b.BreederProfile)
+            .Include(c => c.ContractDocuments)
             .Include(c => c.FatteningStages)
             .Include(c => c.AnimalRegistrations)
             .Include(c => c.VaccinePlans)
@@ -61,6 +62,7 @@ public class CycleService : ICycleService
         var cycles = await _context.Cycles
             .Include(c => c.Breeder)
                 .ThenInclude(b => b.BreederProfile)
+            .Include(c => c.ContractDocuments)
             .Include(c => c.FatteningStages)
             .Include(c => c.AnimalRegistrations)
             .Include(c => c.VaccinePlans)
@@ -78,6 +80,7 @@ public class CycleService : ICycleService
         var cycle = await _context.Cycles
             .Include(c => c.Breeder)
                 .ThenInclude(b => b.BreederProfile)
+            .Include(c => c.ContractDocuments)
             .Include(c => c.FatteningStages)
             .Include(c => c.AnimalRegistrations)
             .Include(c => c.VaccinePlans)
@@ -101,7 +104,9 @@ public class CycleService : ICycleService
             || dto.AnimalRegistrationNumbers.Select(number => number.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != dto.TotalHeads
             || dto.AnimalAgeMonths == null
             || dto.AnimalAgeMonths.Count != dto.TotalHeads
-            || dto.AnimalAgeMonths.Any(age => age is null or < 1 or > 240))
+            || dto.AnimalAgeMonths.Any(age => age is null or < 1 or > 240)
+            || dto.ContractDocumentUrls == null
+            || dto.ContractDocumentUrls.Count is < 1 or > 8)
         {
             throw new InvalidOperationException("بيانات الدورة أو أرقام التسجيل البيطري غير مكتملة أو غير صحيحة.");
         }
@@ -178,6 +183,15 @@ public class CycleService : ICycleService
             });
         }
 
+        for (var index = 0; index < dto.ContractDocumentUrls.Count; index++)
+        {
+            cycle.ContractDocuments.Add(new CycleContractDocument
+            {
+                PageNumber = index + 1,
+                FileUrl = dto.ContractDocumentUrls[index]
+            });
+        }
+
         if (dto.Stages.Any())
         {
             foreach (var s in dto.Stages)
@@ -228,8 +242,15 @@ public class CycleService : ICycleService
 
     public async Task<bool> ApproveCycleAsync(Guid cycleId, Guid adminId)
     {
-        var cycle = await _context.Cycles.FirstOrDefaultAsync(c => c.Id == cycleId);
-        if (cycle == null || cycle.Status != CycleStatus.Pending) return false;
+        var cycle = await _context.Cycles
+            .Include(item => item.ContractDocuments)
+            .FirstOrDefaultAsync(item => item.Id == cycleId);
+        if (cycle == null
+            || cycle.Status != CycleStatus.Pending
+            || cycle.ContractDocuments.Count == 0)
+        {
+            return false;
+        }
 
         cycle.Status = CycleStatus.Funding;
         await _context.SaveChangesAsync();
@@ -295,6 +316,8 @@ public class CycleService : ICycleService
             ExpectedDurationDays = c.ExpectedDurationDays,
             Status = c.Status,
             ImageUrl = c.ImageUrl,
+            ContractNumber = c.ContractNumber,
+            ContractDocumentCount = c.ContractDocuments.Count,
             Description = c.Description,
             AdminNote = c.AdminNote,
             IsBarnInsured = c.IsBarnInsured,

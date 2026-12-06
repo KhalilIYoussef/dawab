@@ -71,7 +71,7 @@ public class BreederService : IBreederService
         };
     }
 
-    public async Task<CycleDto> CreateCycleAsync(Guid? breederId, CreateCycleDto dto, Stream? imageStream, string? fileName)
+    public async Task<CycleDto> CreateCycleAsync(Guid? breederId, CreateCycleDto dto, Stream? imageStream, string? fileName, IReadOnlyList<(Stream Stream, string FileName)> contractImages)
     {
         if (!breederId.HasValue || !await _context.Users.AnyAsync(user => user.Id == breederId.Value && user.Role == UserRole.Breeder))
         {
@@ -79,6 +79,11 @@ public class BreederService : IBreederService
         }
 
         var targetId = breederId.Value;
+        if (contractImages.Count is < 1 or > 8)
+        {
+            throw new InvalidOperationException("ارفع صور جميع صفحات العقد.");
+        }
+
         if (dto.AnimalRegistrationNumbers == null
             || dto.AnimalRegistrationNumbers.Count != dto.TotalHeads
             || dto.AnimalRegistrationNumbers.Any(number => !System.Text.RegularExpressions.Regex.IsMatch(number?.Trim() ?? string.Empty, @"^[A-Za-z0-9/-]{2,40}$"))
@@ -104,6 +109,12 @@ public class BreederService : IBreederService
         if (imageStream != null && !string.IsNullOrEmpty(fileName))
         {
             dto.ImageUrl = await _fileStorageService.SaveFileAsync(imageStream, fileName, "animals");
+        }
+
+        dto.ContractDocumentUrls = new List<string>(contractImages.Count);
+        foreach (var contractImage in contractImages)
+        {
+            dto.ContractDocumentUrls.Add(await _fileStorageService.SavePrivateFileAsync(contractImage.Stream, contractImage.FileName, "cycle-contracts"));
         }
 
         return await _cycleService.CreateCycleAsync(targetId, dto);

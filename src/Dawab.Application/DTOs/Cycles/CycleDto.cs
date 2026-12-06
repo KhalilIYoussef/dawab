@@ -28,6 +28,8 @@ public class CycleDto
     public CycleStatus Status { get; set; }
 
     public string ImageUrl { get; set; } = string.Empty;
+    public string ContractNumber { get; set; } = string.Empty;
+    public int ContractDocumentCount { get; set; }
     public string Description { get; set; } = string.Empty;
     public string? AdminNote { get; set; }
 

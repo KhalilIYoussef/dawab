@@ -12,6 +12,7 @@ public class CreateCycleDto
     public int ExpectedDurationDays { get; set; } = 180;
     public string Description { get; set; } = string.Empty;
     public string? ImageUrl { get; set; }
+    public List<string> ContractDocumentUrls { get; set; } = new();
     public bool IsBarnInsured { get; set; } = true;
 
     public List<FatteningStageDto> Stages { get; set; } = new();

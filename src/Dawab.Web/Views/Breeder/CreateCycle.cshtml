@@ -19,7 +19,7 @@
 
         <form id="create-cycle-form" asp-action="CreateCycle" method="post" enctype="multipart/form-data" class="space-y-6">
             @Html.AntiForgeryToken()
-            <div asp-validation-summary="ModelOnly" class="text-sm text-red-700 bg-red-50 border border-red-100 p-4 rounded-xl"></div>
+            <div asp-validation-summary="All" class="text-sm text-red-700 bg-red-50 border border-red-100 p-4 rounded-xl"></div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="space-y-1.5">
@@ -161,7 +161,19 @@
                 <i data-lucide="home" class="w-6 h-6 text-orange-600"></i>
             </div>
 
-            <!-- Image Upload -->
+            <div class="space-y-4 rounded-2xl border border-amber-200 bg-amber-50/60 p-4 sm:p-5">
+                <div>
+                    <h2 class="font-black text-gray-900">عقد المربي الخاص بالدورة</h2>
+                    <p class="mt-1 text-xs leading-5 text-gray-600">نزّل نموذج العقد، اكتب بيانات الدورة والمربي، ثم وقّع وصوّر جميع الصفحات وارفعها. رقم العقد يُنشأ تلقائيًا في قاعدة البيانات.</p>
+                    <a href="~/documents/breeder-contract.docx" download class="mt-3 inline-flex rounded-xl bg-white px-4 py-2 text-xs font-bold text-primary border border-amber-200 hover:bg-amber-100">تنزيل نموذج عقد المربي</a>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-gray-700">صور صفحات العقد بعد استكماله وتوقيعه</label>
+                    <input type="file" name="contractImages" accept="image/jpeg,image/png,image/webp" multiple required class="w-full text-xs text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-white file:text-gray-700 hover:file:bg-gray-100 cursor-pointer" />
+                    <p class="text-[11px] leading-5 text-gray-500">ارفع صورة لكل صفحة، بحد أقصى 8 صور و2.5 ميجابايت للصورة (JPG أو PNG أو WebP). تحفظ صفحات العقد بشكل خاص ولا تظهر للمستثمرين.</p>
+                </div>
+            </div>
+
             <div class="space-y-1.5">
                 <label class="block text-xs font-bold text-gray-700">صورة الماشية / الحظيرة</label>
                 <input id="cycle-image-input" type="file" name="imageFile" accept="image/jpeg,image/png,image/webp" required class="w-full text-xs text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 cursor-pointer" />
@@ -204,4 +216,8 @@
     </div>
 </template>
 
-<script src="~/js/breeder-cycle-form.js" asp-append-version="true"></script>
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/breeder-cycle-form.js" asp-append-version="true"></script>
+}

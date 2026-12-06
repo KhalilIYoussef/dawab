@@ -206,7 +206,7 @@ public class AdminController : Controller
         var approved = await _adminService.ApproveCycleAsync(id, adminId);
         TempData[approved ? "SuccessMessage" : "ErrorMessage"] = approved
             ? "تم اعتماد الدورة وفتحها للتمويل."
-            : "تعذر اعتماد الدورة؛ تحقق من حالتها الحالية.";
+            : "تعذر اعتماد الدورة؛ تحقق من حالتها وتأكد من وجود رقم العقد وصور جميع صفحاته.";
         return RedirectToDashboardTab(tab);
     }
 

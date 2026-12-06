@@ -2,6 +2,7 @@ using Dawab.Application.Common.Interfaces;
 using Dawab.Domain.Enums;
 using Dawab.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Dawab.Web.Controllers;
 
@@ -10,15 +11,21 @@ public class CyclesController : Controller
     private readonly ICycleService _cycleService;
     private readonly IMonitoringService _monitoringService;
     private readonly IAiRiskService _aiRiskService;
+    private readonly IApplicationDbContext _context;
+    private readonly IFileStorageService _fileStorageService;
 
     public CyclesController(
         ICycleService cycleService,
         IMonitoringService monitoringService,
-        IAiRiskService aiRiskService)
+        IAiRiskService aiRiskService,
+        IApplicationDbContext context,
+        IFileStorageService fileStorageService)
     {
         _cycleService = cycleService;
         _monitoringService = monitoringService;
         _aiRiskService = aiRiskService;
+        _context = context;
+        _fileStorageService = fileStorageService;
     }
 
     public async Task<IActionResult> Index(string? search)
@@ -57,6 +64,48 @@ public class CyclesController : Controller
         };
 
         return View(viewModel);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> DownloadContractPage(Guid cycleId, int page)
+    {
+        if (!Guid.TryParse(HttpContext.Session.GetString("UserId"), out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var cycle = await _context.Cycles
+            .Include(item => item.ContractDocuments)
+            .AsNoTracking()
+            .SingleOrDefaultAsync(item => item.Id == cycleId);
+        if (cycle == null)
+        {
+            return NotFound();
+        }
+
+        var role = HttpContext.Session.GetString("UserRole");
+        var isAdmin = role == UserRole.Admin.ToString();
+        var isCycleBreeder = role == UserRole.Breeder.ToString() && cycle.BreederId == userId;
+        if (!isAdmin && !isCycleBreeder)
+        {
+            return Forbid();
+        }
+
+        var document = cycle.ContractDocuments.SingleOrDefault(item => item.PageNumber == page);
+        if (document == null)
+        {
+            return NotFound();
+        }
+
+        var file = await _fileStorageService.GetPrivateFileAsync(document.FileUrl);
+        if (file == null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        var extension = Path.GetExtension(file.FileName);
+        return File(file.Content, file.ContentType, $"contract-{cycle.ContractNumber}-page-{page}{extension}");
     }
 
     // HTMX Endpoint: Returns AI Risk Analysis

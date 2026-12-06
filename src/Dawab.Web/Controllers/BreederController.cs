@@ -56,9 +56,14 @@ public class BreederController : Controller
     [HttpGet]
     public async Task<IActionResult> CreateCycle()
     {
+        var breederId = GetCurrentBreederId();
         var model = new CreateCycleViewModel
         {
-            Animals = await _cycleService.GetAvailableAnimalsAsync()
+            Animals = await _cycleService.GetAvailableAnimalsAsync(),
+            AvailableSpace = await _context.BreederProfiles
+                .Where(profile => profile.UserId == breederId)
+                .Select(profile => profile.AvailableSpace)
+                .FirstOrDefaultAsync()
         };
         if (model.Animals.Count == 0)
         {
@@ -72,8 +77,8 @@ public class BreederController : Controller
         model.StartPricePerHead = model.Animals[0].DefaultPricePerHead;
         model.ExpectedDurationDays = model.Animals[0].DefaultDurationDays;
         model.AnimalRegistrationNumbers = new List<string> { string.Empty };
-        model.Stages = new List<FatteningStageDto> { new() };
-        model.VaccineNames = new List<string> { string.Empty };
+        model.Stages = new List<FatteningStageDto>();
+        model.VaccineNames = new List<string>();
         return View(model);
     }
 
@@ -84,6 +89,10 @@ public class BreederController : Controller
     {
         var breederId = GetCurrentBreederId();
         model.Animals = await _cycleService.GetAvailableAnimalsAsync();
+        model.AvailableSpace = await _context.BreederProfiles
+            .Where(profile => profile.UserId == breederId)
+            .Select(profile => profile.AvailableSpace)
+            .FirstOrDefaultAsync();
         if (model.Animals.Count == 0)
         {
             TempData["ErrorMessage"] = "لا توجد أنواع حيوانات متاحة حالياً. يرجى التواصل مع الإدارة.";
@@ -95,6 +104,26 @@ public class BreederController : Controller
         model.AnimalRegistrationNumbers ??= new List<string>();
         model.AnimalAgeMonths ??= new List<int?>();
         contractImages ??= new List<IFormFile>();
+
+        for (var index = 0; index < model.Stages.Count; index++)
+        {
+            if (string.IsNullOrWhiteSpace(model.Stages[index]?.StageName))
+            {
+                ModelState.Remove($"Stages[{index}].StageName");
+            }
+        }
+        for (var index = 0; index < model.VaccineNames.Count; index++)
+        {
+            if (string.IsNullOrWhiteSpace(model.VaccineNames[index]))
+            {
+                ModelState.Remove($"VaccineNames[{index}]");
+            }
+        }
+
+        if (model.TotalHeads > model.AvailableSpace)
+        {
+            ModelState.AddModelError(nameof(model.TotalHeads), $"السعة المتاحة في المزرعة هي {model.AvailableSpace} رأس فقط.");
+        }
 
         if (contractImages.Count is < 1 or > 8)
         {
@@ -127,11 +156,15 @@ public class BreederController : Controller
 
         if (!ModelState.IsValid)
         {
-            TempData["ErrorMessage"] = string.Join(" ", ModelState.Values
+            var validationMessages = ModelState.Values
                 .SelectMany(value => value.Errors)
                 .Select(error => error.ErrorMessage)
                 .Where(message => !string.IsNullOrWhiteSpace(message))
-                .Distinct());
+                .Distinct()
+                .ToList();
+            TempData["ErrorMessage"] = validationMessages.Count > 0
+                ? string.Join(" ", validationMessages)
+                : "راجع الحقول المطلوبة وتأكد من إدخال القيم والأرقام بصيغة صحيحة.";
             return View(model);
         }
 
@@ -147,7 +180,7 @@ public class BreederController : Controller
             Description = model.Description,
             IsBarnInsured = model.IsBarnInsured,
             AnimalRegistrationNumbers = model.AnimalRegistrationNumbers,
-            Stages = model.Stages.Where(stage => !string.IsNullOrWhiteSpace(stage.StageName)).Select((stage, index) =>
+            Stages = model.Stages.Where(stage => stage != null && !string.IsNullOrWhiteSpace(stage.StageName)).Select((stage, index) =>
             {
                 stage.StageOrder = index + 1;
                 return stage;

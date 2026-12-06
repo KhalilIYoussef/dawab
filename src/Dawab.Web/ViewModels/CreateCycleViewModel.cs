@@ -1,11 +1,16 @@
 using System.ComponentModel.DataAnnotations;
 using Dawab.Application.DTOs.Cycles;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Dawab.Web.ViewModels;
 
 public class CreateCycleViewModel : IValidatableObject
 {
     public Guid AnimalId { get; set; }
+
+    [BindNever]
+    public int AvailableSpace { get; set; }
+
     public List<AnimalDto> Animals { get; set; } = new();
 
     [Range(typeof(decimal), "0.1", "10000", ErrorMessage = "أدخل وزناً صحيحاً أكبر من صفر.")]
@@ -42,7 +47,7 @@ public class CreateCycleViewModel : IValidatableObject
             yield return new ValidationResult("اختر نوع الحيوان من القائمة.", new[] { nameof(AnimalId) });
         }
 
-        if (TargetWeight <= InitialWeight)
+        if (InitialWeight > 0 && TargetWeight > 0 && TargetWeight <= InitialWeight)
         {
             yield return new ValidationResult("الوزن المستهدف يجب أن يكون أكبر من الوزن الحالي.", new[] { nameof(TargetWeight) });
         }
@@ -69,13 +74,11 @@ public class CreateCycleViewModel : IValidatableObject
             yield return new ValidationResult("عمر كل حيوان يجب أن يكون بين شهر واحد و20 سنة.", new[] { nameof(AnimalAgeMonths) });
         }
 
-        if (Stages == null || !Stages.Any(stage => stage != null && !string.IsNullOrWhiteSpace(stage.StageName)))
+        if (Stages?.Any(stage => stage != null
+            && !string.IsNullOrWhiteSpace(stage.StageName)
+            && (stage.StageName.Length > 100 || stage.FeedConcentrateKg < 0 || stage.RoughageKg < 0)) == true)
         {
-            yield return new ValidationResult("أدخل مرحلة تغذية واحدة على الأقل.", new[] { nameof(Stages) });
-        }
-        else if (Stages.Any(stage => stage == null || stage.FeedConcentrateKg < 0 || stage.RoughageKg < 0))
-        {
-            yield return new ValidationResult("كميات العلف لا يمكن أن تكون سالبة.", new[] { nameof(Stages) });
+            yield return new ValidationResult("تحقق من اسم المرحلة وكميات العلف (الاسم حتى 100 حرف والكميات غير سالبة).", new[] { nameof(Stages) });
         }
     }
 }

@@ -59,7 +59,8 @@ function syncAnimalRegistrationRows() {
         return;
     }
 
-    const count = Math.max(1, Math.min(10000, Number.parseInt(totalHeadsInput.value, 10) || 1));
+    const maxHeads = Math.max(1, Number.parseInt(totalHeadsInput.max, 10) || 10000);
+    const count = Math.max(1, Math.min(maxHeads, Number.parseInt(totalHeadsInput.value, 10) || 1));
     let rows = registrationRows.querySelectorAll("[data-registration-row]");
     while (rows.length > count) {
         rows[rows.length - 1].remove();
@@ -92,7 +93,7 @@ function syncAnimalRegistrationRows() {
 }
 
 priceInput?.addEventListener("input", updateBarnInsuranceFee);
-totalHeadsInput?.addEventListener("change", () => {
+totalHeadsInput?.addEventListener("input", () => {
     syncAnimalRegistrationRows();
     updateBarnInsuranceFee();
 });
@@ -176,6 +177,7 @@ document.addEventListener("click", (event) => {
 });
 
 document.getElementById("create-cycle-form")?.addEventListener("submit", () => {
+    syncAnimalRegistrationRows();
     document.querySelectorAll("#stage-rows, #vaccine-rows").forEach((container) => {
         renumberRows(container);
     });

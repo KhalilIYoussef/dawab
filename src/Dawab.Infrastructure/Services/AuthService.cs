@@ -125,6 +125,61 @@ public class AuthService : IAuthService
         };
     }
 
+    public async Task<AuthResponseDto> RegisterWithGoogleAsync(string email, string name, string phone, UserRole role, string? profilePictureUrl)
+    {
+        if (role != UserRole.Investor && role != UserRole.Breeder)
+        {
+            throw new InvalidOperationException("إنشاء حساب متاح للمستثمر أو المربي فقط.");
+        }
+
+        var normalizedEmail = email.Trim().ToLowerInvariant();
+        if (await _context.Users.AnyAsync(user => user.Email != null && user.Email.ToLower() == normalizedEmail))
+        {
+            throw new InvalidOperationException("هذا البريد الإلكتروني مرتبط بحساب بالفعل. جرّب تسجيل الدخول.");
+        }
+
+        if (await _context.Users.AnyAsync(user => user.Phone == phone))
+        {
+            throw new InvalidOperationException("رقم الهاتف مسجل بالفعل في النظام.");
+        }
+
+        var user = new User
+        {
+            Name = name,
+            Phone = phone,
+            Email = normalizedEmail,
+            PasswordHash = HashPassword(Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32))),
+            Role = role,
+            Status = UserStatus.Pending,
+            ProfilePictureUrl = profilePictureUrl
+        };
+
+        if (role == UserRole.Breeder)
+        {
+            user.BreederProfile = new BreederProfile
+            {
+                FarmName = $"مزرعة {name}",
+                Governorate = "الشرقية",
+                AvailableSpace = 10,
+                SpaceLimit = 10
+            };
+        }
+
+        _context.Users.Add(user);
+        await _context.SaveChangesAsync();
+
+        return new AuthResponseDto
+        {
+            UserId = user.Id,
+            Name = user.Name,
+            Phone = user.Phone,
+            Role = user.Role,
+            Status = user.Status,
+            ProfilePictureUrl = user.ProfilePictureUrl,
+            Token = user.Id.ToString()
+        };
+    }
+
     public async Task<bool> VerifyUserKycAsync(Guid userId, bool approve, string? reason = null)
     {
         var user = await _context.Users

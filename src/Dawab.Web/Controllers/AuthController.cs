@@ -10,6 +10,10 @@ namespace Dawab.Web.Controllers;
 
 public class AuthController : Controller
 {
+    private const string GoogleRegistrationEmailKey = "GoogleRegistration:Email";
+    private const string GoogleRegistrationNameKey = "GoogleRegistration:Name";
+    private const string GoogleRegistrationPictureKey = "GoogleRegistration:Picture";
+
     private readonly IAuthService _authService;
     private readonly IAuthenticationSchemeProvider _schemeProvider;
 
@@ -85,6 +89,7 @@ public class AuthController : Controller
         var picture = result.Principal?.FindFirst("picture")?.Value;
         if (string.IsNullOrWhiteSpace(email))
         {
+            await HttpContext.SignOutAsync("GoogleCookie");
             TempData["ErrorMessage"] = "تعذر الحصول على البريد الإلكتروني من حساب Google.";
             return RedirectToAction(nameof(Login));
         }
@@ -92,15 +97,92 @@ public class AuthController : Controller
         var auth = await _authService.LoginWithGoogleAsync(email, name, picture);
         if (auth == null)
         {
-            TempData["ErrorMessage"] = "لا يوجد حساب مرتبط بهذا البريد الإلكتروني. أنشئ حساباً ثم اربطه بتوثيق المنصة.";
-            return RedirectToAction(nameof(Register));
+            HttpContext.Session.Remove(GoogleRegistrationPictureKey);
+            HttpContext.Session.SetString(GoogleRegistrationEmailKey, email);
+            HttpContext.Session.SetString(GoogleRegistrationNameKey, name);
+            if (!string.IsNullOrWhiteSpace(picture))
+            {
+                HttpContext.Session.SetString(GoogleRegistrationPictureKey, picture);
+            }
+
+            await HttpContext.SignOutAsync("GoogleCookie");
+            return RedirectToAction(nameof(GoogleRegister));
         }
 
+        await HttpContext.SignOutAsync("GoogleCookie");
         HttpContext.Session.SetString("UserId", auth.UserId.ToString());
         HttpContext.Session.SetString("UserName", auth.Name);
         HttpContext.Session.SetString("UserRole", auth.Role.ToString());
         TempData["SuccessMessage"] = $"مرحباً بعودتك يا {auth.Name}!";
         return RedirectToRoleDashboard(auth.Role);
+    }
+
+    [HttpGet]
+    public IActionResult GoogleRegister()
+    {
+        var email = HttpContext.Session.GetString(GoogleRegistrationEmailKey);
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            TempData["ErrorMessage"] = "ابدأ التسجيل باستخدام حساب Google أولاً.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        return View(new GoogleRegisterViewModel
+        {
+            Email = email,
+            Name = HttpContext.Session.GetString(GoogleRegistrationNameKey) ?? "مستخدم Google"
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> GoogleRegister(GoogleRegisterViewModel model)
+    {
+        var email = HttpContext.Session.GetString(GoogleRegistrationEmailKey);
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            TempData["ErrorMessage"] = "انتهت صلاحية بيانات التسجيل. ابدأ باستخدام Google مرة أخرى.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        if (model.Role != UserRole.Investor && model.Role != UserRole.Breeder)
+        {
+            ModelState.AddModelError(nameof(model.Role), "إنشاء حساب متاح للمستثمر أو المربي فقط.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            model.Email = email;
+            model.Name = HttpContext.Session.GetString(GoogleRegistrationNameKey) ?? "مستخدم Google";
+            return View(model);
+        }
+
+        try
+        {
+            var auth = await _authService.RegisterWithGoogleAsync(
+                email,
+                HttpContext.Session.GetString(GoogleRegistrationNameKey) ?? "مستخدم Google",
+                model.Phone,
+                model.Role,
+                HttpContext.Session.GetString(GoogleRegistrationPictureKey));
+
+            HttpContext.Session.Remove(GoogleRegistrationEmailKey);
+            HttpContext.Session.Remove(GoogleRegistrationNameKey);
+            HttpContext.Session.Remove(GoogleRegistrationPictureKey);
+            HttpContext.Session.SetString("UserId", auth.UserId.ToString());
+            HttpContext.Session.SetString("UserName", auth.Name);
+            HttpContext.Session.SetString("UserRole", auth.Role.ToString());
+
+            TempData["SuccessMessage"] = "تم إنشاء الحساب بنجاح وهو الآن قيد المراجعة والتحقق.";
+            return RedirectToRoleDashboard(auth.Role);
+        }
+        catch (InvalidOperationException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            model.Email = email;
+            model.Name = HttpContext.Session.GetString(GoogleRegistrationNameKey) ?? "مستخدم Google";
+            return View(model);
+        }
     }
 
     [HttpGet]

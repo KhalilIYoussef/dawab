@@ -11,6 +11,11 @@
             <p class="text-xs text-gray-400">سجل حسابك كمستثمر أو كمربي ماشية</p>
         </div>
 
+        <a asp-controller="Auth" asp-action="GoogleLogin" class="flex w-full items-center justify-center gap-2 rounded-2xl border border-gray-200 py-3 text-sm font-bold text-gray-700 hover:bg-gray-50">
+            <span class="text-base text-blue-600">G</span>
+            إنشاء حساب باستخدام Google
+        </a>
+
         <form asp-action="Register" method="post" class="space-y-4">
             @Html.AntiForgeryToken()
             <div asp-validation-summary="ModelOnly" class="text-xs text-red-600 bg-red-50 p-3 rounded-xl"></div>

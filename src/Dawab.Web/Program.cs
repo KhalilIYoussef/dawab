@@ -1,6 +1,7 @@
 using Dawab.Application;
 using Dawab.Infrastructure;
 using Dawab.Infrastructure.Data;
+using Dawab.Infrastructure.Services;
 using Dawab.Web.Pipelines;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -51,6 +52,8 @@ using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     await DbInitializer.SeedAsync(dbContext);
+    var legacyDocumentMigration = scope.ServiceProvider.GetRequiredService<LegacyKycDocumentMigrationService>();
+    await legacyDocumentMigration.MigrateAsync();
 }
 
 // Configure the HTTP request pipeline.
@@ -60,6 +63,32 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.Use(async (context, next) =>
+{
+    var uploadSegments = context.Request.Path.Value?.Split('/', StringSplitOptions.RemoveEmptyEntries);
+    if (uploadSegments is { Length: > 0 }
+        && string.Equals(uploadSegments[0], "uploads", StringComparison.OrdinalIgnoreCase))
+    {
+        var isPublicUploadArea = uploadSegments.Length >= 2
+            && (string.Equals(uploadSegments[1], "animals", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(uploadSegments[1], "receipts", StringComparison.OrdinalIgnoreCase));
+        var hasTraversalSegment = uploadSegments.Skip(2).Any(segment =>
+        {
+            var decodedSegment = Uri.UnescapeDataString(segment);
+            return decodedSegment is "." or ".."
+                || decodedSegment.Contains('/')
+                || decodedSegment.Contains('\\');
+        });
+
+        if (!isPublicUploadArea || hasTraversalSegment)
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+    }
+
+    await next();
+});
 app.UseStaticFiles();
 
 app.UseRouting();

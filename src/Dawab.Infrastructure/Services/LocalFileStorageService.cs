@@ -63,6 +63,30 @@ public class LocalFileStorageService : IFileStorageService
         return $"private-uploads/{safeFolder.Replace(Path.DirectorySeparatorChar, '/')}/{storedFileName}";
     }
 
+    public async Task<string?> CopyPublicUploadToPrivateAsync(string publicUrl, string folder)
+    {
+        var sourcePath = GetPublicUploadPath(publicUrl);
+        if (!File.Exists(sourcePath))
+        {
+            return null;
+        }
+
+        await using var sourceStream = new FileStream(sourcePath, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true);
+        return await SavePrivateFileAsync(sourceStream, sourcePath, folder);
+    }
+
+    public Task<bool> DeletePublicUploadAsync(string publicUrl)
+    {
+        var filePath = GetPublicUploadPath(publicUrl);
+        if (!File.Exists(filePath))
+        {
+            return Task.FromResult(false);
+        }
+
+        File.Delete(filePath);
+        return Task.FromResult(true);
+    }
+
     public Task<StoredPrivateFile?> GetPrivateFileAsync(string relativePath)
     {
         if (string.IsNullOrWhiteSpace(relativePath) || !relativePath.StartsWith("private-uploads/", StringComparison.Ordinal))
@@ -86,6 +110,28 @@ public class LocalFileStorageService : IFileStorageService
         Stream content = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true);
         var file = new StoredPrivateFile(content, contentType, $"document{extension.ToLowerInvariant()}");
         return Task.FromResult<StoredPrivateFile?>(file);
+    }
+
+    private string GetPublicUploadPath(string publicUrl)
+    {
+        const string publicUploadPrefix = "/uploads/";
+        if (string.IsNullOrWhiteSpace(publicUrl) || !publicUrl.StartsWith(publicUploadPrefix, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("مسار الملف ليس ضمن مجلد الرفع العام.");
+        }
+
+        var relativePath = publicUrl[publicUploadPrefix.Length..].Replace('/', Path.DirectorySeparatorChar);
+        var uploadsRoot = Path.GetFullPath(_baseUploadsPath);
+        var fullPath = Path.GetFullPath(Path.Combine(uploadsRoot, relativePath));
+        var pathPrefix = uploadsRoot.EndsWith(Path.DirectorySeparatorChar)
+            ? uploadsRoot
+            : uploadsRoot + Path.DirectorySeparatorChar;
+        if (!fullPath.StartsWith(pathPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("مسار الملف خارج مجلد الرفع العام.");
+        }
+
+        return fullPath;
     }
 
     private string GetPrivatePath(string relativePath)

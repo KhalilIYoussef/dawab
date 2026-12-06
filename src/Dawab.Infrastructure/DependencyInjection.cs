@@ -54,6 +54,7 @@ public static class DependencyInjection
 
         services.AddHttpClient<IAiRiskService, AiRiskService>();
         services.AddScoped<IFileStorageService, LocalFileStorageService>();
+        services.AddScoped<LegacyKycDocumentMigrationService>();
 
         return services;
     }

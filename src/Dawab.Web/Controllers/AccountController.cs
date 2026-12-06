@@ -217,11 +217,6 @@ public class AccountController : Controller
             return NotFound();
         }
 
-        if (path.StartsWith("/uploads/", StringComparison.Ordinal))
-        {
-            return Redirect(path);
-        }
-
         var file = await _fileStorage.GetPrivateFileAsync(path);
         if (file == null)
         {

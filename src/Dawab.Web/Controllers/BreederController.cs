@@ -84,6 +84,7 @@ public class BreederController : Controller
         model.Stages ??= new List<FatteningStageDto>();
         model.VaccineNames ??= new List<string>();
         model.AnimalRegistrationNumbers ??= new List<string>();
+        model.AnimalAgeMonths ??= new List<int?>();
 
         if (imageFile == null || imageFile.Length == 0)
         {
@@ -120,6 +121,7 @@ public class BreederController : Controller
                 stage.StageOrder = index + 1;
                 return stage;
             }).ToList(),
+            AnimalAgeMonths = model.AnimalAgeMonths,
             VaccineNames = model.VaccineNames.Where(vaccine => !string.IsNullOrWhiteSpace(vaccine)).ToList()
         };
 

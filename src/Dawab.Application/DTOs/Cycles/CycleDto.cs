@@ -38,5 +38,6 @@ public class CycleDto
 
     public List<FatteningStageDto> Stages { get; set; } = new();
     public List<string> AnimalRegistrationNumbers { get; set; } = new();
+    public List<int?> AnimalAgeMonths { get; set; } = new();
     public List<string> MandatoryVaccines { get; set; } = new();
 }

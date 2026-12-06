@@ -98,7 +98,10 @@ public class CycleService : ICycleService
             || dto.AnimalRegistrationNumbers == null
             || dto.AnimalRegistrationNumbers.Count != dto.TotalHeads
             || dto.AnimalRegistrationNumbers.Any(number => !System.Text.RegularExpressions.Regex.IsMatch(number?.Trim() ?? string.Empty, @"^[A-Za-z0-9/-]{2,40}$"))
-            || dto.AnimalRegistrationNumbers.Select(number => number.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != dto.TotalHeads)
+            || dto.AnimalRegistrationNumbers.Select(number => number.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != dto.TotalHeads
+            || dto.AnimalAgeMonths == null
+            || dto.AnimalAgeMonths.Count != dto.TotalHeads
+            || dto.AnimalAgeMonths.Any(age => age is null or < 1 or > 240))
         {
             throw new InvalidOperationException("بيانات الدورة أو أرقام التسجيل البيطري غير مكتملة أو غير صحيحة.");
         }
@@ -166,11 +169,12 @@ public class CycleService : ICycleService
             InsurancePolicyNumber = dto.IsBarnInsured ? $"POL-BARN-{new Random().Next(100, 999)}" : null
         };
 
-        foreach (var registrationNumber in registrationNumbers)
+        for (var index = 0; index < registrationNumbers.Count; index++)
         {
             cycle.AnimalRegistrations.Add(new CycleAnimalRegistration
             {
-                RegistrationNumber = registrationNumber
+                RegistrationNumber = registrationNumbers[index],
+                AgeInMonths = dto.AnimalAgeMonths[index]
             });
         }
 
@@ -305,7 +309,8 @@ public class CycleService : ICycleService
                 RoughageKg = s.RoughageKg,
                 Notes = s.Notes
             }).ToList(),
-            AnimalRegistrationNumbers = c.AnimalRegistrations.Select(registration => registration.RegistrationNumber).ToList(),
+            AnimalRegistrationNumbers = c.AnimalRegistrations.OrderBy(registration => registration.RegistrationNumber).Select(registration => registration.RegistrationNumber).ToList(),
+            AnimalAgeMonths = c.AnimalRegistrations.OrderBy(registration => registration.RegistrationNumber).Select(registration => registration.AgeInMonths).ToList(),
             MandatoryVaccines = c.VaccinePlans.Select(v => v.VaccineName).ToList()
         };
     }

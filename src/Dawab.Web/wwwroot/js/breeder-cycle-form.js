@@ -76,10 +76,17 @@ function syncAnimalRegistrationRows() {
     }
 
     rows.forEach((row, index) => {
-        const input = row.querySelector("input");
-        row.firstChild.textContent = `رقم الرأس ${index + 1}`;
-        if (input) {
-            input.name = `AnimalRegistrationNumbers[${index}]`;
+        const registrationInput = row.querySelector('input[name^="AnimalRegistrationNumbers["]');
+        const ageInput = row.querySelector('input[name^="AnimalAgeMonths["]');
+        const registrationLabel = registrationInput?.closest("label");
+        if (registrationLabel) {
+            registrationLabel.firstChild.textContent = `رقم الرأس ${index + 1} في سجلات الهيئة`;
+        }
+        if (registrationInput) {
+            registrationInput.name = `AnimalRegistrationNumbers[${index}]`;
+        }
+        if (ageInput) {
+            ageInput.name = `AnimalAgeMonths[${index}]`;
         }
     });
 }

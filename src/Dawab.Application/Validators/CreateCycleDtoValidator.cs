@@ -23,6 +23,10 @@ public class CreateCycleDtoValidator : AbstractValidator<CreateCycleDto>
             .Must(numbers => numbers == null || numbers.Select(number => number.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() == numbers.Count)
             .WithMessage("لا يمكن تكرار رقم التسجيل البيطري في نفس الدورة.");
 
+        RuleFor(x => x.AnimalAgeMonths)
+            .Must((dto, ages) => ages != null && ages.Count == dto.TotalHeads && ages.All(age => age is >= 1 and <= 240))
+            .WithMessage("أدخل عمر كل حيوان بالشهور بين شهر واحد و20 سنة.");
+
         RuleFor(x => x.InitialWeight)
             .GreaterThan(0).WithMessage("الوزن الابتدائي يجب أن يكون أكبر من الصفر");
 

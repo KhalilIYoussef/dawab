@@ -12,6 +12,8 @@ public class CycleAnimalRegistrationConfiguration : IEntityTypeConfiguration<Cyc
             .HasMaxLength(40)
             .IsRequired();
 
+        builder.Property(registration => registration.AgeInMonths);
+
         builder.HasIndex(registration => registration.RegistrationNumber)
             .IsUnique();
 

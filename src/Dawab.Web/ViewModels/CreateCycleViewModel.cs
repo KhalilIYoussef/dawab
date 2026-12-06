@@ -18,6 +18,7 @@ public class CreateCycleViewModel : IValidatableObject
     public int TotalHeads { get; set; } = 1;
 
     public List<string> AnimalRegistrationNumbers { get; set; } = new() { string.Empty };
+    public List<int?> AnimalAgeMonths { get; set; } = new() { null };
 
     [Range(typeof(decimal), "1", "100000000", ErrorMessage = "أدخل تكلفة صحيحة للرأس.")]
     public decimal StartPricePerHead { get; set; }
@@ -57,6 +58,15 @@ public class CreateCycleViewModel : IValidatableObject
         else if (AnimalRegistrationNumbers.Select(number => number.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != AnimalRegistrationNumbers.Count)
         {
             yield return new ValidationResult("لا يمكن تكرار رقم التسجيل البيطري في نفس الدورة.", new[] { nameof(AnimalRegistrationNumbers) });
+        }
+
+        if (AnimalAgeMonths == null || AnimalAgeMonths.Count != TotalHeads)
+        {
+            yield return new ValidationResult("أدخل عمر كل حيوان بالشهور.", new[] { nameof(AnimalAgeMonths) });
+        }
+        else if (AnimalAgeMonths.Any(age => age is null or < 1 or > 240))
+        {
+            yield return new ValidationResult("عمر كل حيوان يجب أن يكون بين شهر واحد و20 سنة.", new[] { nameof(AnimalAgeMonths) });
         }
 
         if (Stages == null || !Stages.Any(stage => stage != null && !string.IsNullOrWhiteSpace(stage.StageName)))

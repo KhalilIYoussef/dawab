@@ -3,6 +3,7 @@ using Dawab.Application.DTOs.Dashboard;
 using Dawab.Application.DTOs.Settlements;
 using Dawab.Web.Filters;
 using Dawab.Web.ViewModels;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Dawab.Web.Controllers;
@@ -326,7 +327,7 @@ public class AdminController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SettleCycle(SettleCycleViewModel model, string tab = "overview")
+    public async Task<IActionResult> SettleCycle(SettleCycleViewModel model, IFormFile? saleReceipt, string tab = "overview")
     {
         if (!ModelState.IsValid)
         {
@@ -334,22 +335,66 @@ public class AdminController : Controller
             return RedirectToDashboardTab(tab);
         }
 
+        if (saleReceipt == null || saleReceipt.Length == 0)
+        {
+            TempData["ErrorMessage"] = "ارفع وصل البيع قبل إغلاق الدورة.";
+            return RedirectToDashboardTab(tab);
+        }
+
+        if (saleReceipt.Length > 5 * 1024 * 1024 || !await IsSupportedSaleReceiptAsync(saleReceipt))
+        {
+            TempData["ErrorMessage"] = "وصل البيع يجب أن يكون صورة JPG أو PNG أو WebP أو ملف PDF صالحاً، وبحجم لا يتجاوز 5 ميجابايت.";
+            return RedirectToDashboardTab(tab);
+        }
+
+        string? receiptPath = null;
         try
         {
+            await using (var stream = saleReceipt.OpenReadStream())
+            {
+                receiptPath = await _fileStorage.SavePrivateFileAsync(stream, saleReceipt.FileName, "sale-receipts");
+            }
+
             await _adminService.SettleCycleAsync(GetCurrentAdminId(), new SettleCycleDto
             {
                 CycleId = model.CycleId,
                 FinalSalePrice = model.FinalSalePrice,
-                Notes = model.Notes
+                Notes = model.Notes,
+                SaleReceiptFileUrl = receiptPath
             });
-            TempData["SuccessMessage"] = "تم إنهاء الدورة وإنشاء مستحقات المستثمرين. سجّل الإدارة مرجع التحويل بعد إتمامه فعلياً.";
+            TempData["SuccessMessage"] = "تم إنهاء الدورة وحفظ وصل البيع وإنشاء مستحقات المستثمرين.";
         }
         catch (InvalidOperationException exception)
         {
+            if (receiptPath != null)
+            {
+                await _fileStorage.DeleteFileAsync(receiptPath);
+            }
             TempData["ErrorMessage"] = exception.Message;
         }
 
         return RedirectToDashboardTab(tab);
+    }
+
+    private static async Task<bool> IsSupportedSaleReceiptAsync(IFormFile file)
+    {
+        var extension = Path.GetExtension(file.FileName);
+        await using var stream = file.OpenReadStream();
+        var header = new byte[12];
+        var bytesRead = await stream.ReadAsync(header);
+        var isJpeg = (extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase)
+                || extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase))
+            && bytesRead >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF;
+        var isPng = extension.Equals(".png", StringComparison.OrdinalIgnoreCase)
+            && bytesRead >= 8
+            && header.AsSpan(0, 8).SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A });
+        var isWebp = extension.Equals(".webp", StringComparison.OrdinalIgnoreCase)
+            && bytesRead >= 12
+            && header.AsSpan(0, 4).SequenceEqual("RIFF"u8)
+            && header.AsSpan(8, 4).SequenceEqual("WEBP"u8);
+        var isPdf = extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase)
+            && bytesRead >= 5 && header.AsSpan(0, 5).SequenceEqual("%PDF-"u8);
+        return isJpeg || isPng || isWebp || isPdf;
     }
 
     private void SetPendingNotificationCounts(AdminDashboardDto dashboard)

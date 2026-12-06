@@ -328,6 +328,7 @@ public class CycleService : ICycleService
             BarnInsuranceCost = c.BarnInsuranceCost,
             FinalSalePrice = c.FinalSalePrice,
             BreederPayout = c.Settlement?.BreederPayout,
+            SaleReceiptAvailable = !string.IsNullOrWhiteSpace(c.Settlement?.SaleReceiptFileUrl),
             Stages = c.FatteningStages.OrderBy(s => s.StageOrder).Select(s => new FatteningStageDto
             {
                 StageOrder = s.StageOrder,

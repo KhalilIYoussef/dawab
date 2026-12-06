@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206114926_AddSupportChat";
+    public override string LastMigrationId => "20261206122711_AddCycleSaleReceipt";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -479,6 +479,10 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<decimal>("PlatformCommission")
                     .HasColumnType("decimal(18,2)");
+
+                b.Property<string>("SaleReceiptFileUrl")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<Guid>("SettledBy")
                     .HasColumnType("uniqueidentifier");

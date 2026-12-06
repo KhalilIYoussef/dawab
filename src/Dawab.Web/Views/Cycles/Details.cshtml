@@ -95,6 +95,19 @@
         </div>
     </div>
 
+    @if (Model.Cycle.SaleReceiptAvailable && Model.CanDownloadSaleReceipt)
+    {
+        <section class="flex flex-col gap-4 rounded-2xl border border-emerald-100 bg-emerald-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h2 class="font-black text-emerald-950">وصل بيع الدورة</h2>
+                <p class="mt-1 text-xs text-emerald-800">أرفقت الإدارة مستند البيع عند إغلاق الدورة.</p>
+            </div>
+            <a asp-action="DownloadSaleReceipt" asp-route-cycleId="@Model.Cycle.Id" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800">
+                <i data-lucide="file-down" class="h-4 w-4"></i>عرض وصل البيع
+            </a>
+        </section>
+    }
+
     @if (Context.Session.GetString("UserRole") == "Admin"
         || (Context.Session.GetString("UserRole") == "Breeder" && Context.Session.GetString("UserId") == Model.Cycle.BreederId.ToString()))
     {

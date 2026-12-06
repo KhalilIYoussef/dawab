@@ -8,6 +8,8 @@
     var adminNotificationCount = ViewData["AdminNotificationCount"] as int? ?? 0;
     var adminUnreadSupportMessages = await DbContext.SupportMessages.CountAsync(message => !message.IsRead && message.SenderUserId == message.Conversation.UserId);
     var adminActivityCount = adminNotificationCount + adminUnreadSupportMessages;
+    var isAdminDashboard = ViewContext.RouteData.Values["controller"]?.ToString() == "Admin"
+        && ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard";
 }
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -78,6 +80,7 @@
 </head>
 <body class="min-h-screen bg-[#f3f7f4] text-slate-800 antialiased" 
       x-data="{ 
+          isDashboard: @(isAdminDashboard ? "true" : "false"),
           tab: new URLSearchParams(window.location.search).get('tab') || 'overview',
           notificationsOpen: false,
           setTab(t) {
@@ -190,7 +193,7 @@
     <div class="flex min-h-[calc(100vh-72px)] w-full flex-col lg:flex-row">
         
         <!-- Sidebar Navigation -->
-        <aside class="shrink-0 bg-[#053224] text-white lg:sticky lg:top-[72px] lg:h-[calc(100vh-72px)] lg:w-[260px] border-l border-emerald-900/30 flex flex-col justify-between">
+        <aside class="flex shrink-0 flex-col justify-between border-l border-emerald-900/30 bg-[#053224] text-white lg:sticky lg:top-[72px] lg:h-[calc(100vh-72px)] lg:w-72 lg:min-w-72 lg:flex-none">
             <div class="py-4">
                 <div class="px-5 py-3 hidden lg:block border-b border-white/10 mb-2">
                     <span class="text-[11px] font-bold text-emerald-300/60 uppercase tracking-widest block">الأقسام والعمليات</span>
@@ -198,36 +201,36 @@
 
                 <nav class="flex gap-1.5 overflow-x-auto px-3 py-2 lg:flex-col lg:overflow-y-auto lg:px-3 lg:py-0" aria-label="القائمة الرئيسية">
                     <p class="hidden px-4 pb-1 pt-2 text-[10px] font-black tracking-wide text-emerald-300/60 lg:block">الرئيسية</p>
-                    <button @@click="setTab('overview')" :class="tab === 'overview' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
+                    <button @@click="setTab('overview')" :class="isDashboard && tab === 'overview' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
                         <i data-lucide="layout-dashboard" class="h-5 w-5 shrink-0"></i><span>الرئيسية والإحصائيات</span>
                     </button>
 
                     <p class="hidden px-4 pb-1 pt-4 text-[10px] font-black tracking-wide text-emerald-300/60 lg:block">إدارة المنصة</p>
-                    <button @@click="setTab('users')" :class="tab === 'users' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
+                    <button @@click="setTab('users')" :class="isDashboard && tab === 'users' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
                         <i data-lucide="users-round" class="h-5 w-5 shrink-0"></i><span>المستخدمون والتوثيق</span>
                         @if (adminPendingUsers > 0) { <span class="mr-auto rounded-full bg-blue-400/20 px-2 py-0.5 text-[10px] font-black text-blue-100">@adminPendingUsers</span> }
                     </button>
-                    <button @@click="setTab('cycles')" :class="tab === 'cycles' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
+                    <button @@click="setTab('cycles')" :class="isDashboard && tab === 'cycles' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
                         <i data-lucide="beef" class="h-5 w-5 shrink-0"></i><span>دورات التسمين</span>
                         @if (adminPendingCycles > 0) { <span class="mr-auto rounded-full bg-orange-400/20 px-2 py-0.5 text-[10px] font-black text-orange-100">@adminPendingCycles</span> }
                     </button>
-                    <button @@click="setTab('animals')" :class="tab === 'animals' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
+                    <button @@click="setTab('animals')" :class="isDashboard && tab === 'animals' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
                         <i data-lucide="paw-print" class="h-5 w-5 shrink-0"></i><span>سلالات الثروة الحيوانية</span>
                     </button>
 
                     <p class="hidden px-4 pb-1 pt-4 text-[10px] font-black tracking-wide text-emerald-300/60 lg:block">الاستثمار والتشغيل</p>
-                    <button @@click="setTab('investments')" :class="tab === 'investments' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
+                    <button @@click="setTab('investments')" :class="isDashboard && tab === 'investments' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
                         <i data-lucide="wallet-cards" class="h-5 w-5 shrink-0"></i><span>التحويلات والاستثمارات</span>
                         @if (adminPendingInvestments > 0) { <span class="mr-auto rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-black text-amber-100">@adminPendingInvestments</span> }
                     </button>
-                    <button @@click="setTab('payouts')" :class="tab === 'payouts' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
+                    <button @@click="setTab('payouts')" :class="isDashboard && tab === 'payouts' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
                         <i data-lucide="badge-egyptian-pound-sign" class="h-5 w-5 shrink-0"></i><span>تسويات الأرباح</span>
                         @if (adminPendingPayouts > 0) { <span class="mr-auto rounded-full bg-purple-400/20 px-2 py-0.5 text-[10px] font-black text-purple-100">@adminPendingPayouts</span> }
                     </button>
-                    <button @@click="setTab('monitoring')" :class="tab === 'monitoring' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
+                    <button @@click="setTab('monitoring')" :class="isDashboard && tab === 'monitoring' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
                         <i data-lucide="chart-no-axes-combined" class="h-5 w-5 shrink-0"></i><span>المتابعة والأوزان البيطرية</span>
                     </button>
-                    <button @@click="setTab('insurance')" :class="tab === 'insurance' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
+                    <button @@click="setTab('insurance')" :class="isDashboard && tab === 'insurance' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
                         <i data-lucide="shield-check" class="h-5 w-5 shrink-0"></i><span>التأمين والمطالبات</span>
                     </button>
 
@@ -257,10 +260,46 @@
     <!-- Modal Container for HTMX -->
     <div id="modal-container"></div>
 
+    <dialog id="admin-confirm-dialog" class="w-[min(28rem,calc(100%-2rem))] rounded-3xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/50">
+        <div class="p-6 text-right" dir="rtl">
+            <span class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600"><i data-lucide="triangle-alert" class="h-6 w-6"></i></span>
+            <h2 class="text-lg font-black">تأكيد الإجراء</h2>
+            <p id="admin-confirm-message" class="mt-2 text-sm leading-7 text-slate-600"></p>
+            <div class="mt-6 flex justify-start gap-3">
+                <button id="admin-confirm-cancel" type="button" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50">إلغاء</button>
+                <button id="admin-confirm-submit" type="button" class="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-rose-700">تأكيد الحذف</button>
+            </div>
+        </div>
+    </dialog>
+
     <script>
         lucide.createIcons();
         document.body.addEventListener('htmx:afterSwap', function() { lucide.createIcons(); });
         document.addEventListener('alpine:initialized', function() { lucide.createIcons(); });
+
+        const adminConfirmDialog = document.getElementById('admin-confirm-dialog');
+        const adminConfirmMessage = document.getElementById('admin-confirm-message');
+        let pendingAdminForm = null;
+        document.addEventListener('submit', function(event) {
+            const form = event.target;
+            if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm-message') || form.dataset.confirmed === 'true' || !adminConfirmDialog?.showModal) return;
+            event.preventDefault();
+            pendingAdminForm = form;
+            adminConfirmMessage.textContent = form.dataset.confirmMessage;
+            adminConfirmDialog.showModal();
+        });
+        document.getElementById('admin-confirm-cancel').addEventListener('click', function() {
+            pendingAdminForm = null;
+            adminConfirmDialog.close();
+        });
+        document.getElementById('admin-confirm-submit').addEventListener('click', function() {
+            if (!pendingAdminForm) return;
+            const form = pendingAdminForm;
+            pendingAdminForm = null;
+            form.dataset.confirmed = 'true';
+            adminConfirmDialog.close();
+            form.requestSubmit();
+        });
     </script>
     <script src="~/js/admin-dashboard.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)

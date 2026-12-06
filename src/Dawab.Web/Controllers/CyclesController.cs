@@ -56,11 +56,23 @@ public class CyclesController : Controller
         }
 
         var logs = await _monitoringService.GetCycleTimelineAsync(id);
+        var canDownloadSaleReceipt = false;
+        if (cycle.SaleReceiptAvailable && Guid.TryParse(HttpContext.Session.GetString("UserId"), out var userId))
+        {
+            var role = HttpContext.Session.GetString("UserRole");
+            canDownloadSaleReceipt = role == UserRole.Admin.ToString()
+                || (role == UserRole.Breeder.ToString() && cycle.BreederId == userId)
+                || (role == UserRole.Investor.ToString()
+                    && await _context.Investments.AnyAsync(investment => investment.CycleId == id
+                        && investment.InvestorId == userId
+                        && investment.Status == Dawab.Domain.Enums.InvestmentStatus.Approved));
+        }
 
         var viewModel = new CycleDetailsViewModel
         {
             Cycle = cycle,
-            Logs = logs
+            Logs = logs,
+            CanDownloadSaleReceipt = canDownloadSaleReceipt
         };
 
         return View(viewModel);
@@ -106,6 +118,47 @@ public class CyclesController : Controller
         Response.Headers["X-Content-Type-Options"] = "nosniff";
         var extension = Path.GetExtension(file.FileName);
         return File(file.Content, file.ContentType, $"contract-{cycle.ContractNumber}-page-{page}{extension}");
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> DownloadSaleReceipt(Guid cycleId)
+    {
+        if (!Guid.TryParse(HttpContext.Session.GetString("UserId"), out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var settlement = await _context.CycleSettlements
+            .Include(item => item.Cycle)
+            .AsNoTracking()
+            .SingleOrDefaultAsync(item => item.CycleId == cycleId);
+        if (settlement == null || string.IsNullOrWhiteSpace(settlement.SaleReceiptFileUrl))
+        {
+            return NotFound();
+        }
+
+        var role = HttpContext.Session.GetString("UserRole");
+        var isAdmin = role == UserRole.Admin.ToString();
+        var isCycleBreeder = role == UserRole.Breeder.ToString() && settlement.Cycle.BreederId == userId;
+        var isCycleInvestor = role == UserRole.Investor.ToString()
+            && await _context.Investments.AnyAsync(investment => investment.CycleId == cycleId
+                && investment.InvestorId == userId
+                && investment.Status == Dawab.Domain.Enums.InvestmentStatus.Approved);
+        if (!isAdmin && !isCycleBreeder && !isCycleInvestor)
+        {
+            return Forbid();
+        }
+
+        var file = await _fileStorageService.GetPrivateFileAsync(settlement.SaleReceiptFileUrl);
+        if (file == null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        Response.Headers.CacheControl = "private, no-store";
+        var extension = Path.GetExtension(file.FileName);
+        return File(file.Content, file.ContentType, $"sale-receipt-{settlement.Cycle.ContractNumber}{extension}");
     }
 
     // HTMX Endpoint: Returns AI Risk Analysis

@@ -18,6 +18,7 @@ public class CycleSettlement : BaseEntity
 
     public DateTime SettlementDate { get; set; } = DateTime.UtcNow;
     public string? Notes { get; set; }
+    public string SaleReceiptFileUrl { get; set; } = string.Empty;
 
     public ICollection<SettlementInvestorPayout> InvestorPayouts { get; set; } = new List<SettlementInvestorPayout>();
 }

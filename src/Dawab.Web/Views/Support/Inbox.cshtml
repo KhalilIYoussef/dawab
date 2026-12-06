@@ -66,7 +66,7 @@
                                 <input type="hidden" name="returnToInbox" value="true" />
                                 <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-800"><i data-lucide="@(conversation.IsClosed ? "folder-open" : "archive")" class="h-4 w-4"></i>@(conversation.IsClosed ? "إعادة فتح" : "إغلاق")</button>
                             </form>
-                            <form asp-action="Delete" method="post" onsubmit="return confirm('حذف تذكرة الدعم وكل رسائلها نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.');">
+                            <form asp-action="Delete" method="post" data-confirm-message="حذف تذكرة الدعم وكل رسائلها نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="id" value="@conversation.ConversationId" />
                                 <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-50"><i data-lucide="trash-2" class="h-4 w-4"></i>حذف</button>

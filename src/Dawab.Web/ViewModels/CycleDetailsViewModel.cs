@@ -7,4 +7,5 @@ public class CycleDetailsViewModel
 {
     public CycleDto Cycle { get; set; } = null!;
     public List<CycleLogDto> Logs { get; set; } = new();
+    public bool CanDownloadSaleReceipt { get; set; }
 }

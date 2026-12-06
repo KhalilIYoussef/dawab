@@ -23,7 +23,7 @@
                     <input type="hidden" name="isClosed" value="@(!Model.IsClosed)" />
                     <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-emerald-900 transition hover:bg-emerald-50"><i data-lucide="@(Model.IsClosed ? "folder-open" : "archive")" class="h-4 w-4"></i>@(Model.IsClosed ? "إعادة فتح" : "إغلاق المحادثة")</button>
                 </form>
-                <form asp-action="Delete" method="post" onsubmit="return confirm('حذف تذكرة الدعم وكل رسائلها نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.');">
+                <form asp-action="Delete" method="post" data-confirm-message="حذف تذكرة الدعم وكل رسائلها نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="id" value="@Model.ConversationId" />
                     <button type="submit" class="inline-flex items-center gap-2 rounded-xl border border-white/30 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-rose-700"><i data-lucide="trash-2" class="h-4 w-4"></i>حذف التذكرة</button>

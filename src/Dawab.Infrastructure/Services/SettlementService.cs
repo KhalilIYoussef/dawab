@@ -40,6 +40,11 @@ public class SettlementService : ISettlementService
             throw new InvalidOperationException("أدخل قيمة البيع الفعلية أكبر من صفر.");
         }
 
+        if (string.IsNullOrWhiteSpace(dto.SaleReceiptFileUrl))
+        {
+            throw new InvalidOperationException("ارفع وصل البيع قبل إغلاق الدورة.");
+        }
+
         cycle.Status = CycleStatus.Completed;
         cycle.ActualEndDate = DateTime.UtcNow;
         cycle.FinalSalePrice = dto.FinalSalePrice;
@@ -70,7 +75,8 @@ public class SettlementService : ISettlementService
             PlatformCommission = platformCommission,
             BreederPayout = breederPayout,
             TotalInvestorsPayout = Math.Min(totalRevenue, initialFunding) + totalInvestorsProfit,
-            Notes = dto.Notes
+            Notes = dto.Notes,
+            SaleReceiptFileUrl = dto.SaleReceiptFileUrl
         };
 
         var totalInvested = approvedInvestments.Sum(investment => investment.Amount);

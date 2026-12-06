@@ -33,9 +33,6 @@ public class CreateCycleViewModel : IValidatableObject
     [Range(1, 3650, ErrorMessage = "مدة الدورة يجب أن تكون بين يوم و10 سنوات.")]
     public int ExpectedDurationDays { get; set; }
 
-    [StringLength(2000, ErrorMessage = "الوصف طويل جداً.")]
-    public string Description { get; set; } = string.Empty;
-
     public string? ImageUrl { get; set; }
     public bool IsBarnInsured { get; set; } = true;
 

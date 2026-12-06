@@ -169,7 +169,7 @@ public class CycleService : ICycleService
             FundingGoal = fundingGoal,
             CurrentFunding = 0,
             ExpectedDurationDays = dto.ExpectedDurationDays,
-            Description = dto.Description,
+            Description = string.Empty,
             ImageUrl = !string.IsNullOrEmpty(dto.ImageUrl) ? dto.ImageUrl : "https://images.unsplash.com/photo-1546445317-29f4545e9d53?auto=format&fit=crop&w=800&q=80",
             Status = CycleStatus.Pending,
             IsBarnInsured = dto.IsBarnInsured,

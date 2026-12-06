@@ -49,8 +49,5 @@ public class CreateCycleDtoValidator : AbstractValidator<CreateCycleDto>
         RuleFor(x => x.ContractDocumentUrls)
             .Must(urls => urls is { Count: >= 1 and <= 8 })
             .WithMessage("ارفع صور صفحات العقد الموقّع.");
-
-        RuleFor(x => x.Description)
-            .MaximumLength(2000).WithMessage("الوصف لا يجب أن يتجاوز 2000 حرف");
     }
 }

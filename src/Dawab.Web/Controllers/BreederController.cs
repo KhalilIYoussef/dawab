@@ -180,7 +180,6 @@ public class BreederController : Controller
             StartPricePerHead = model.StartPricePerHead,
             FundingGoal = model.StartPricePerHead * model.TotalHeads,
             ExpectedDurationDays = model.ExpectedDurationDays,
-            Description = model.Description,
             IsBarnInsured = model.IsBarnInsured,
             AnimalRegistrationNumbers = model.AnimalRegistrationNumbers,
             Stages = model.Stages.Where(stage => stage != null && !string.IsNullOrWhiteSpace(stage.StageName)).Select((stage, index) =>

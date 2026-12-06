@@ -55,8 +55,11 @@
                 {
                     <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div class="rounded-2xl bg-slate-50 p-4"><dt class="text-xs font-bold text-slate-400">الرقم القومي</dt><dd class="mt-1 break-all text-sm font-bold text-slate-800">@(Model.NationalId ?? "غير متوفر")</dd></div>
-                        <div class="rounded-2xl bg-slate-50 p-4"><dt class="text-xs font-bold text-slate-400">البنك</dt><dd class="mt-1 text-sm font-bold text-slate-800">@(Model.BankName ?? "غير متوفر")</dd></div>
-                        <div class="rounded-2xl bg-slate-50 p-4 sm:col-span-2"><dt class="text-xs font-bold text-slate-400">رقم IBAN</dt><dd class="mt-1 break-all text-sm font-bold text-slate-800">@(Model.Iban ?? "غير متوفر")</dd></div>
+                        <div class="rounded-2xl bg-slate-50 p-4"><dt class="text-xs font-bold text-slate-400">البنك المسجل</dt><dd class="mt-1 text-sm font-bold text-slate-800">@(Model.BankName ?? "راجع المستند البنكي المرفق")</dd></div>
+                        <div class="rounded-2xl bg-slate-50 p-4 sm:col-span-2">
+                            <dt class="text-xs font-bold text-slate-400">إثبات IBAN معتمد من البنك</dt>
+                            <dd class="mt-2">@DocumentCard("مستند IBAN البنكي", Model.IbanDocumentUrl, "file", "IbanProof")</dd>
+                        </div>
                     </dl>
                 }
                 @if (!string.IsNullOrWhiteSpace(Model.RejectionReason))

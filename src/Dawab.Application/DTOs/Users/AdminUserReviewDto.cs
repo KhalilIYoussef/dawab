@@ -15,6 +15,7 @@ public class AdminUserReviewDto
     public string? NationalId { get; set; }
     public string? BankName { get; set; }
     public string? Iban { get; set; }
+    public string? IbanDocumentUrl { get; set; }
     public string? IdCardFrontUrl { get; set; }
     public string? IdCardBackUrl { get; set; }
     public string? ContractUrl { get; set; }

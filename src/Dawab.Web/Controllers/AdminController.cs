@@ -87,6 +87,7 @@ public class AdminController : Controller
 
         var path = documentType switch
         {
+            "IbanProof" => user.IbanDocumentUrl,
             "IdCardFront" => user.IdCardFrontUrl,
             "IdCardBack" => user.IdCardBackUrl,
             "CriminalRecord" => user.CriminalRecordUrl,

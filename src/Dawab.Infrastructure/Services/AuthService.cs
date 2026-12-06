@@ -196,7 +196,7 @@ public class AuthService : IAuthService
             if (kyc == null
                 || profile == null
                 || !System.Text.RegularExpressions.Regex.IsMatch(kyc.NationalId ?? string.Empty, @"^[0-9]{14}$")
-                || !EgyptianIbanValidator.IsValid(kyc.Iban)
+                || string.IsNullOrWhiteSpace(kyc.IbanDocumentUrl)
                 || string.IsNullOrWhiteSpace(kyc.IdCardFrontUrl)
                 || string.IsNullOrWhiteSpace(kyc.IdCardBackUrl)
                 || string.IsNullOrWhiteSpace(profile.CriminalRecordUrl)

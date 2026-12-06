@@ -130,6 +130,7 @@ public class AdminService : IAdminService
                 NationalId = user.KycDocument != null ? user.KycDocument.NationalId : null,
                 BankName = user.KycDocument != null ? user.KycDocument.BankName : null,
                 Iban = user.KycDocument != null ? user.KycDocument.Iban : null,
+                IbanDocumentUrl = user.KycDocument != null ? user.KycDocument.IbanDocumentUrl : null,
                 IdCardFrontUrl = user.KycDocument != null ? user.KycDocument.IdCardFrontUrl : null,
                 IdCardBackUrl = user.KycDocument != null ? user.KycDocument.IdCardBackUrl : null,
                 ContractUrl = user.KycDocument != null ? user.KycDocument.ContractUrl : null,

@@ -3,7 +3,8 @@
     ViewData["Title"] = "الملف الشخصي";
     var governorate = Model.BreederProfile?.Governorate;
     var nationalId = Model.KycDocument?.NationalId;
-    var isKycVerified = Model.KycDocument?.IsVerified == true;
+    var isKycVerified = Model.KycDocument?.IsVerified == true || Model.Status == Dawab.Domain.Enums.UserStatus.Active;
+    var identityVerified = isKycVerified;
 }
 
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
@@ -63,6 +64,10 @@
                         <span class="block text-xs text-gray-400 font-bold">اسم المزرعة</span>
                         <span class="text-sm font-bold text-gray-900">@(Model.BreederProfile?.FarmName ?? "غير مسجل")</span>
                     </div>
+                    <div>
+                        <span class="block text-xs text-gray-400 font-bold">عنوان المزرعة</span>
+                        <span class="text-sm font-bold text-gray-900">@(Model.BreederProfile?.Address ?? "غير مسجل")</span>
+                    </div>
                 }
             </div>
         </section>
@@ -103,7 +108,47 @@
         </section>
     </div>
 
-    @if (Model.Role == Dawab.Domain.Enums.UserRole.Breeder)
+    <section class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
+        <h3 class="font-black text-gray-900 text-lg mb-4">تعديل بيانات الملف الشخصي</h3>
+        <form asp-action="UpdateProfileSettings" asp-controller="Account" method="post" enctype="multipart/form-data" class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            @Html.AntiForgeryToken()
+            @if (!identityVerified)
+            {
+                <label class="text-xs font-bold text-gray-700">الاسم بالكامل
+                    <input name="name" value="@Model.Name" minlength="3" maxlength="100" required class="mt-2 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm" />
+                </label>
+                <label class="text-xs font-bold text-gray-700">رقم الهاتف
+                    <input name="phone" type="tel" inputmode="numeric" pattern="01[0125][0-9]{8}" value="@Model.Phone" maxlength="11" required class="mt-2 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm" />
+                </label>
+                <p class="md:col-span-2 rounded-xl bg-yellow-50 p-3 text-xs text-yellow-800">يمكنك تعديل الاسم ورقم الهاتف حتى تعتمد الإدارة بيانات هويتك.</p>
+            }
+            else
+            {
+                <p class="md:col-span-2 rounded-xl bg-gray-50 p-3 text-xs text-gray-600">اعتمدت الإدارة بيانات الهوية؛ الاسم ورقم الهاتف والرقم القومي والمستندات مقفلة ولا يمكن تعديلها.</p>
+            }
+            <label class="text-xs font-bold text-gray-700">الصورة الشخصية
+                <input name="profilePicture" type="file" accept="image/jpeg,image/png,image/webp" class="mt-2 w-full text-xs text-gray-500" />
+                <span class="mt-1 block text-[11px] font-normal text-gray-500">اختياري: JPG أو PNG أو WebP، بحد أقصى 5 ميجابايت.</span>
+            </label>
+            @if (Model.Role == Dawab.Domain.Enums.UserRole.Breeder)
+            {
+                <label class="text-xs font-bold text-gray-700">اسم المزرعة / الحظيرة
+                    <input name="farmName" value="@(Model.BreederProfile?.FarmName ?? string.Empty)" maxlength="120" class="mt-2 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm" />
+                </label>
+                <label class="text-xs font-bold text-gray-700">المحافظة
+                    <input name="governorate" value="@(Model.BreederProfile?.Governorate ?? string.Empty)" maxlength="50" class="mt-2 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm" />
+                </label>
+                <label class="text-xs font-bold text-gray-700 md:col-span-2">عنوان المزرعة
+                    <input name="farmAddress" value="@(Model.BreederProfile?.Address ?? string.Empty)" maxlength="500" class="mt-2 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm" placeholder="المحافظة، المركز، القرية، والعنوان بالتفصيل" />
+                </label>
+            }
+            <div class="md:col-span-2 flex justify-end">
+                <button type="submit" class="rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white">حفظ التعديلات</button>
+            </div>
+        </form>
+    </section>
+
+    @if (Model.Role == Dawab.Domain.Enums.UserRole.Breeder && !identityVerified)
     {
         <section class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
             <h3 class="font-black text-gray-900 text-lg mb-5 flex items-center gap-2">
@@ -115,8 +160,10 @@
                 <label class="text-xs font-bold text-gray-700">الرقم القومي
                     <input name="nationalId" pattern="[0-9]{14}" maxlength="14" inputmode="numeric" value="@(Model.KycDocument?.NationalId ?? string.Empty)" required class="mt-2 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm" />
                 </label>
-                <label class="text-xs font-bold text-gray-700">رقم IBAN المصري
-                    <input name="iban" pattern="[Ee][Gg][0-9]{27}" maxlength="29" value="@(Model.KycDocument?.Iban ?? string.Empty)" required class="mt-2 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm uppercase" />
+                <label class="text-xs font-bold text-gray-700">مستند IBAN مصري معتمد من البنك
+                    @if (!string.IsNullOrWhiteSpace(Model.KycDocument?.IbanDocumentUrl)) { <a asp-action="Document" asp-route-documentType="IbanProof" class="mt-1 block text-primary underline">عرض المستند البنكي الحالي</a> }
+                    <input name="ibanDocument" type="file" accept=".jpg,.jpeg,.png,.pdf,.webp" @((string.IsNullOrWhiteSpace(Model.KycDocument?.IbanDocumentUrl)) ? "required" : null) class="mt-2 w-full text-xs text-gray-500" />
+                    <span class="mt-1 block text-[11px] font-normal text-gray-500">ارفع خطابًا أو كشف حساب رسميًا من البنك يظهر رقم IBAN؛ PDF أو JPG أو PNG أو WebP، بحد أقصى 5 ميجابايت.</span>
                 </label>
                 <label class="text-xs font-bold text-gray-700">صورة البطاقة - الوجه الأمامي
                     @if (!string.IsNullOrWhiteSpace(Model.KycDocument?.IdCardFrontUrl)) { <a asp-action="Document" asp-route-documentType="IdCardFront" class="mt-1 block text-primary underline">عرض المستند الحالي</a> }
@@ -146,6 +193,25 @@
                     <button type="submit" class="rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white">حفظ وإرسال للمراجعة</button>
                 </div>
             </form>
+        </section>
+    }
+    else if (Model.Role == Dawab.Domain.Enums.UserRole.Breeder)
+    {
+        <section class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
+            <h3 class="font-black text-gray-900 text-lg mb-3 flex items-center gap-2">
+                <i data-lucide="lock-keyhole" class="w-5 h-5 text-green-600"></i>
+                مستندات الهوية المعتمدة
+            </h3>
+            <p class="mb-4 text-xs text-gray-600">تم اعتماد المستندات من الإدارة ولا يمكن استبدالها أو تعديل الرقم القومي.</p>
+            <div class="flex flex-wrap gap-3 text-sm font-bold">
+                @if (!string.IsNullOrWhiteSpace(Model.KycDocument?.IbanDocumentUrl)) { <a asp-action="Document" asp-route-documentType="IbanProof" class="text-primary underline">مستند IBAN</a> }
+                @if (!string.IsNullOrWhiteSpace(Model.KycDocument?.IdCardFrontUrl)) { <a asp-action="Document" asp-route-documentType="IdCardFront" class="text-primary underline">البطاقة - الوجه الأمامي</a> }
+                @if (!string.IsNullOrWhiteSpace(Model.KycDocument?.IdCardBackUrl)) { <a asp-action="Document" asp-route-documentType="IdCardBack" class="text-primary underline">البطاقة - الوجه الخلفي</a> }
+                @if (!string.IsNullOrWhiteSpace(Model.BreederProfile?.CriminalRecordUrl)) { <a asp-action="Document" asp-route-documentType="CriminalRecord" class="text-primary underline">الفيش الجنائي</a> }
+                @if (!string.IsNullOrWhiteSpace(Model.BreederProfile?.FarmDocumentsUrl)) { <a asp-action="Document" asp-route-documentType="FarmDocuments" class="text-primary underline">مستندات المزرعة</a> }
+                @if (!string.IsNullOrWhiteSpace(Model.BreederProfile?.AgriculturalCardUrl)) { <a asp-action="Document" asp-route-documentType="AgriculturalCard" class="text-primary underline">بطاقة الحيازة</a> }
+                @if (!string.IsNullOrWhiteSpace(Model.BreederProfile?.ContractUrl)) { <a asp-action="Document" asp-route-documentType="Contract" class="text-primary underline">عقد التمليك</a> }
+            </div>
         </section>
     }
 </div>

@@ -18,4 +18,6 @@ public class User : BaseEntity
     public ICollection<Cycle> BreederCycles { get; set; } = new List<Cycle>();
     public ICollection<Investment> Investments { get; set; } = new List<Investment>();
     public ICollection<InsuranceClaim> FiledClaims { get; set; } = new List<InsuranceClaim>();
+    public ICollection<SupportConversation> SupportConversations { get; set; } = new List<SupportConversation>();
+    public ICollection<SupportMessage> SupportMessages { get; set; } = new List<SupportMessage>();
 }

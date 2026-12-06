@@ -31,6 +31,8 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<CycleSettlement> CycleSettlements => Set<CycleSettlement>();
     public DbSet<SettlementInvestorPayout> SettlementInvestorPayouts => Set<SettlementInvestorPayout>();
     public DbSet<AiRiskAssessment> AiRiskAssessments => Set<AiRiskAssessment>();
+    public DbSet<SupportConversation> SupportConversations => Set<SupportConversation>();
+    public DbSet<SupportMessage> SupportMessages => Set<SupportMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

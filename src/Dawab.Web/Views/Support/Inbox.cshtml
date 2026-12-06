@@ -1,0 +1,65 @@
+@model List<SupportInboxItemViewModel>
+@{
+    ViewData["Title"] = "محادثات الدعم";
+    var unreadCount = (int)(ViewBag.UnreadCount ?? 0);
+}
+
+<div class="mx-auto max-w-7xl space-y-7">
+    <header class="overflow-hidden rounded-3xl bg-gradient-to-l from-[#063f2e] via-emerald-800 to-emerald-600 p-6 text-white shadow-xl sm:p-8">
+        <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+            <div class="flex items-center gap-4">
+                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10"><i data-lucide="messages-square" class="h-7 w-7"></i></div>
+                <div>
+                    <p class="text-xs font-bold text-emerald-100">مركز التواصل مع المستخدمين</p>
+                    <h1 class="mt-1 text-2xl font-black sm:text-3xl">محادثات الدعم</h1>
+                    <p class="mt-1 text-sm text-emerald-100/80">تابع أسئلة المستخدمين ورد عليهم من مكان واحد.</p>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <div class="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center"><span class="block text-xl font-black">@Model.Count</span><span class="text-[10px] font-bold text-emerald-100">كل المحادثات</span></div>
+                <div class="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center"><span class="block text-xl font-black">@unreadCount</span><span class="text-[10px] font-bold text-emerald-100">رسائل جديدة</span></div>
+            </div>
+        </div>
+    </header>
+
+    <section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div>
+                <h2 class="text-lg font-black text-slate-900">صندوق الوارد</h2>
+                <p class="mt-1 text-xs text-slate-500">مرتبة حسب آخر رسالة • يعرض آخر 100 محادثة</p>
+            </div>
+            <a asp-controller="Admin" asp-action="Dashboard" class="inline-flex items-center gap-2 self-start rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50"><i data-lucide="layout-dashboard" class="h-4 w-4"></i>لوحة الإدارة</a>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="px-6 py-16 text-center">
+                <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-emerald-50 text-emerald-700"><i data-lucide="message-circle-more" class="h-8 w-8"></i></span>
+                <h3 class="mt-4 font-black text-slate-900">صندوق الدعم هادئ الآن</h3>
+                <p class="mt-1 text-sm text-slate-500">ستظهر هنا محادثات المستخدمين عند وصول أول رسالة.</p>
+            </div>
+        }
+        else
+        {
+            <div class="divide-y divide-slate-100">
+                @foreach (var conversation in Model)
+                {
+                    <a asp-action="Conversation" asp-route-id="@conversation.ConversationId" class="flex items-center gap-4 px-5 py-4 transition hover:bg-emerald-50/50 sm:px-6">
+                        <span class="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl @(conversation.UnreadMessagesCount > 0 ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600")"><i data-lucide="user-round" class="h-5 w-5"></i>@if (conversation.UnreadMessagesCount > 0) { <span class="absolute -left-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-black text-white">@conversation.UnreadMessagesCount</span> }</span>
+                        <span class="min-w-0 flex-1">
+                            <span class="flex flex-wrap items-center gap-2">
+                                <span class="font-black text-slate-900">@conversation.UserName</span>
+                                <span class="text-[11px] text-slate-400">@conversation.Phone</span>
+                                @if (conversation.IsClosed) { <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">مغلقة</span> }
+                                @if (conversation.UnreadMessagesCount > 0) { <span class="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700">جديد</span> }
+                            </span>
+                            <span class="mt-1 block truncate text-sm @(conversation.UnreadMessagesCount > 0 ? "font-bold text-slate-700" : "text-slate-500")">@conversation.LastMessage</span>
+                        </span>
+                        <span class="hidden shrink-0 text-left text-[10px] text-slate-400 sm:block">@conversation.LastMessageAt.ToLocalTime().ToString("yyyy/MM/dd hh:mm tt")</span>
+                        <i data-lucide="chevron-left" class="h-4 w-4 shrink-0 text-slate-400"></i>
+                    </a>
+                }
+            </div>
+        }
+    </section>
+</div>

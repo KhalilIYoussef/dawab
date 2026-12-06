@@ -24,6 +24,8 @@ public interface IApplicationDbContext
     DbSet<CycleSettlement> CycleSettlements { get; }
     DbSet<SettlementInvestorPayout> SettlementInvestorPayouts { get; }
     DbSet<AiRiskAssessment> AiRiskAssessments { get; }
+    DbSet<SupportConversation> SupportConversations { get; }
+    DbSet<SupportMessage> SupportMessages { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

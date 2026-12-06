@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206105144_AddIbanBankDocument";
+    public override string LastMigrationId => "20261206114926_AddSupportChat";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -932,6 +932,74 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("SettlementInvestorPayouts");
             });
 
+        modelBuilder.Entity("Dawab.Domain.Entities.SupportConversation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<bool>("IsClosed")
+                    .HasColumnType("bit");
+
+                b.Property<DateTime?>("LastMessageAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("LastMessageAt");
+
+                b.HasIndex("UserId")
+                    .IsUnique();
+
+                b.ToTable("SupportConversations");
+            });
+
+        modelBuilder.Entity("Dawab.Domain.Entities.SupportMessage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Body")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<Guid>("ConversationId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<bool>("IsRead")
+                    .HasColumnType("bit");
+
+                b.Property<Guid>("SenderUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SenderUserId");
+
+                b.HasIndex("ConversationId", "CreatedAt");
+
+                b.HasIndex("ConversationId", "IsRead");
+
+                b.ToTable("SupportMessages");
+            });
+
         modelBuilder.Entity("Dawab.Domain.Entities.User", b =>
             {
                 b.Property<Guid>("Id")
@@ -1235,6 +1303,36 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Settlement");
             });
 
+        modelBuilder.Entity("Dawab.Domain.Entities.SupportConversation", b =>
+            {
+                b.HasOne("Dawab.Domain.Entities.User", "User")
+                    .WithMany("SupportConversations")
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("Dawab.Domain.Entities.SupportMessage", b =>
+            {
+                b.HasOne("Dawab.Domain.Entities.SupportConversation", "Conversation")
+                    .WithMany("Messages")
+                    .HasForeignKey("ConversationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Dawab.Domain.Entities.User", "Sender")
+                    .WithMany("SupportMessages")
+                    .HasForeignKey("SenderUserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Conversation");
+
+                b.Navigation("Sender");
+            });
+
         modelBuilder.Entity("Dawab.Domain.Entities.Cycle", b =>
             {
                 b.Navigation("AiAssessments");
@@ -1278,6 +1376,11 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Contracts");
             });
 
+        modelBuilder.Entity("Dawab.Domain.Entities.SupportConversation", b =>
+            {
+                b.Navigation("Messages");
+            });
+
         modelBuilder.Entity("Dawab.Domain.Entities.User", b =>
             {
                 b.Navigation("BreederCycles");
@@ -1289,6 +1392,10 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Investments");
 
                 b.Navigation("KycDocument");
+
+                b.Navigation("SupportConversations");
+
+                b.Navigation("SupportMessages");
             });
 #pragma warning restore 612, 618
     }

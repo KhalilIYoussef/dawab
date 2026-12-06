@@ -1,34 +1,123 @@
 @{
     ViewData["Title"] = "المساعدة والدعم";
+    var userRole = Context.Session.GetString("UserRole");
+    var isSignedIn = !string.IsNullOrWhiteSpace(userRole);
 }
 
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
-    <div>
-        <h1 class="text-3xl font-black text-gray-900">المساعدة والدعم</h1>
-        <p class="mt-2 text-sm text-gray-500">إرشادات سريعة لحسابك، دورات التسمين، التوثيق، والاستثمار.</p>
-    </div>
+<div class="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <header class="overflow-hidden rounded-3xl bg-gradient-to-l from-primary-800 to-primary-600 p-6 text-white shadow-lg sm:p-8">
+        <div class="flex items-start gap-4">
+            <div class="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/15 sm:flex">
+                <i data-lucide="life-buoy" class="h-7 w-7"></i>
+            </div>
+            <div>
+                <p class="text-sm font-bold text-white/80">نحن هنا لمساعدتك</p>
+                <h1 class="mt-1 text-3xl font-black">المساعدة والدعم</h1>
+                <p class="mt-3 max-w-2xl text-sm leading-7 text-white/90">إجابات واضحة لأسئلتك عن الحساب والتوثيق ودورات التسمين والاستثمار. اختر السؤال لعرض إجابته.</p>
+            </div>
+        </div>
+        @if (isSignedIn)
+        {
+            <div class="mt-6 flex flex-wrap gap-3">
+                <a asp-controller="Account" asp-action="Profile" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-primary-800 transition hover:bg-primary-50">
+                    <i data-lucide="user-round" class="h-4 w-4"></i>الملف الشخصي
+                </a>
+                @if (userRole == "Admin")
+                {
+                    <a asp-controller="Support" asp-action="Inbox" class="inline-flex items-center gap-2 rounded-xl border border-white/40 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/10">
+                        <i data-lucide="messages-square" class="h-4 w-4"></i>محادثات الدعم
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Support" asp-action="Chat" class="inline-flex items-center gap-2 rounded-xl border border-white/40 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/10">
+                        <i data-lucide="messages-square" class="h-4 w-4"></i>اسأل فريق الدعم
+                    </a>
+                }
+                @if (userRole == "Investor")
+                {
+                    <a asp-controller="Investments" asp-action="Dashboard" class="inline-flex items-center gap-2 rounded-xl border border-white/40 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/10">
+                        <i data-lucide="layout-dashboard" class="h-4 w-4"></i>لوحة المستثمر
+                    </a>
+                    <a asp-controller="Cycles" asp-action="Index" class="inline-flex items-center gap-2 rounded-xl border border-white/40 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/10">
+                        <i data-lucide="search" class="h-4 w-4"></i>فرص الاستثمار
+                    </a>
+                }
+                else if (userRole == "Breeder")
+                {
+                    <a asp-controller="Breeder" asp-action="Dashboard" class="inline-flex items-center gap-2 rounded-xl border border-white/40 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/10">
+                        <i data-lucide="layout-dashboard" class="h-4 w-4"></i>لوحة المربي
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="mt-6 flex flex-wrap gap-3">
+                <a asp-controller="Auth" asp-action="Register" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-primary-800 transition hover:bg-primary-50">إنشاء حساب</a>
+                <a asp-controller="Auth" asp-action="Login" class="inline-flex items-center gap-2 rounded-xl border border-white/40 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/10">تسجيل الدخول</a>
+            </div>
+        }
+    </header>
 
-    <section class="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm space-y-4">
-        <details class="rounded-xl border border-gray-100 p-4" open>
-            <summary class="cursor-pointer font-bold text-gray-900">كيف أنشئ دورة تسمين؟</summary>
-            <p class="mt-3 text-sm leading-7 text-gray-600">ادخل إلى لوحة المربي، اختر «إضافة دورة تسمين جديدة»، وأدخل عدد الرؤوس والأوزان والسعر ومدة الدورة وأرفق صورة للحيوانات، ثم اضغط «حفظ وإرسال للاعتماد».</p>
-        </details>
-        <details class="rounded-xl border border-gray-100 p-4">
-            <summary class="cursor-pointer font-bold text-gray-900">كيف أكمل توثيق حسابي؟</summary>
-            <p class="mt-3 text-sm leading-7 text-gray-600">افتح الملف الشخصي، أدخل الرقم القومي وارفع مستند IBAN رسميًا صادرًا من البنك، مع صورة البطاقة والفيش الجنائي والمستندات الزراعية والعقد. ويمكنك من الملف نفسه تغيير صورتك الشخصية وعنوان المزرعة. ستظهر الحالة كقيد المراجعة حتى اعتماد الإدارة.</p>
-        </details>
-        <details class="rounded-xl border border-gray-100 p-4">
-            <summary class="cursor-pointer font-bold text-gray-900">متى تظهر الدورة للإدارة؟</summary>
-            <p class="mt-3 text-sm leading-7 text-gray-600">تظهر الدورة مباشرة بحالة «قيد المراجعة» في سجل دورات الإدارة عند حفظها وإرسالها للاعتماد.</p>
-        </details>
-        <details class="rounded-xl border border-gray-100 p-4">
-            <summary class="cursor-pointer font-bold text-gray-900">كيف يتم تأمين الحظيرة؟</summary>
-            <p class="mt-3 text-sm leading-7 text-gray-600">تُحسب رسوم التأمين كنسبة من إجمالي قيمة التمويل: عدد الرؤوس × تكلفة الرأس × نسبة التأمين.</p>
-        </details>
+    <section class="grid grid-cols-1 gap-6 lg:grid-cols-2" aria-label="الأسئلة الشائعة">
+        <div class="space-y-3">
+            <h2 class="flex items-center gap-2 text-lg font-black text-gray-900"><i data-lucide="user-round" class="h-5 w-5 text-primary"></i>الحساب والتوثيق</h2>
+            <details class="group rounded-2xl border border-gray-100 bg-white p-4 shadow-sm" open>
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-bold text-gray-900">لماذا حسابي قيد المراجعة؟<i data-lucide="chevron-down" class="h-4 w-4 shrink-0 text-gray-400 transition group-open:rotate-180"></i></summary>
+                <p class="mt-3 text-sm leading-7 text-gray-600">تراجع الإدارة بيانات الحساب والمستندات قبل التفعيل. تابع حالة الحساب من صفحة الملف الشخصي؛ وسيظهر لك تنبيه إذا احتاجت الإدارة إلى استكمال أو تصحيح.</p>
+            </details>
+            <details class="group rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-bold text-gray-900">ما المستندات المطلوبة للمربي؟<i data-lucide="chevron-down" class="h-4 w-4 shrink-0 text-gray-400 transition group-open:rotate-180"></i></summary>
+                <p class="mt-3 text-sm leading-7 text-gray-600">من الملف الشخصي، أدخل الرقم القومي وارفع مستند IBAN صادرًا من البنك، وصورتي البطاقة، والفيش الجنائي، ومستندات المزرعة وبطاقة الحيازة وعقد التمليك. تُرفع الملفات بصيغ JPG أو PNG أو WebP أو PDF وبحد أقصى 5 ميجابايت لكل ملف.</p>
+            </details>
+            <details class="group rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-bold text-gray-900">هل أستطيع تعديل بياناتي بعد التوثيق؟<i data-lucide="chevron-down" class="h-4 w-4 shrink-0 text-gray-400 transition group-open:rotate-180"></i></summary>
+                <p class="mt-3 text-sm leading-7 text-gray-600">قبل اعتماد الإدارة يمكنك تعديل الاسم ورقم الهاتف والرقم القومي والمستندات. بعد الاعتماد تُقفل هذه البيانات، بينما يظل بإمكانك تعديل الصورة الشخصية وبيانات المزرعة.</p>
+            </details>
+        </div>
+
+        <div class="space-y-3">
+            <h2 class="flex items-center gap-2 text-lg font-black text-gray-900"><i data-lucide="briefcase-business" class="h-5 w-5 text-primary"></i>الدورات والاستثمار</h2>
+            <details class="group rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-bold text-gray-900">كيف أرسل دورة تسمين للمراجعة؟<i data-lucide="chevron-down" class="h-4 w-4 shrink-0 text-gray-400 transition group-open:rotate-180"></i></summary>
+                <p class="mt-3 text-sm leading-7 text-gray-600">من لوحة المربي اختر «إضافة دورة تسمين جديدة»، وأكمل بيانات الحيوانات والتكلفة والمدة والمرفقات المطلوبة، ثم أرسل الدورة للاعتماد. ستظهر في لوحة المربي بحالة «قيد المراجعة» حتى تراجعها الإدارة.</p>
+            </details>
+            <details class="group rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-bold text-gray-900">كيف أرسل طلب استثمار؟<i data-lucide="chevron-down" class="h-4 w-4 shrink-0 text-gray-400 transition group-open:rotate-180"></i></summary>
+                <p class="mt-3 text-sm leading-7 text-gray-600">بعد تفعيل حسابك، افتح فرص الاستثمار واختر دورة متاحة. أدخل مبلغ الاستثمار وارفع إيصال التحويل لإرسال الطلب. يظهر الطلب في لوحة المستثمر بحالة قيد المراجعة إلى أن تراجعه الإدارة.</p>
+            </details>
+            <details class="group rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-bold text-gray-900">كيف أتابع استثماري أو مستحقاتي؟<i data-lucide="chevron-down" class="h-4 w-4 shrink-0 text-gray-400 transition group-open:rotate-180"></i></summary>
+                <p class="mt-3 text-sm leading-7 text-gray-600">تابع حالة طلباتك وملخص استثماراتك من لوحة المستثمر. تُحدّث حالة الطلب بعد مراجعة الإدارة، وتظهر المستحقات عند تسجيلها للدورة.</p>
+            </details>
+            <details class="group rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-bold text-gray-900">هل الاستثمار يضمن عائدًا؟<i data-lucide="chevron-down" class="h-4 w-4 shrink-0 text-gray-400 transition group-open:rotate-180"></i></summary>
+                <p class="mt-3 text-sm leading-7 text-gray-600">لا. الاستثمار في الإنتاج ينطوي على مخاطر ولا تضمن المنصة عائدًا. راجع تفاصيل الدورة وشروطها قبل اتخاذ قرارك.</p>
+            </details>
+        </div>
     </section>
 
-    <section class="rounded-3xl border border-primary-100 bg-primary-50 p-6">
-        <h2 class="font-black text-primary-900">تواصل مع الدعم</h2>
-        <p class="mt-2 text-sm leading-7 text-gray-700">في حال وجود مشكلة تقنية أو تغيير بيانات، تواصل مع الإدارة ووضح رقم هاتف الحساب وأسماء بيانات المشكلة، ولا ترسل كلمات المرور عبر البريد أو المحادثات.</p>
+    <section class="rounded-3xl border border-primary-100 bg-primary-50 p-6 sm:p-8">
+        <div class="flex items-start gap-4">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-primary shadow-sm"><i data-lucide="message-circle-question" class="h-5 w-5"></i></div>
+            <div>
+                <h2 class="text-lg font-black text-primary-900">ما زلت تحتاج إلى مساعدة؟</h2>
+                <p class="mt-2 text-sm leading-7 text-gray-700">للمساعدة في مشكلة بالحساب أو طلب قائم، تواصل مع إدارة المنصة عبر قنوات التواصل الرسمية التي زُوّدت بها عند التسجيل. اذكر رقم هاتف حسابك ووصف المشكلة، وأرفق صورة للشاشة عند الحاجة.</p>
+                <p class="mt-2 text-xs leading-6 text-gray-600">لحماية حسابك، لا ترسل كلمة المرور أو رموز التحقق أو بيانات بطاقتك البنكية عبر المحادثات.</p>
+                @if (isSignedIn)
+                {
+                    <a asp-controller="Support" asp-action="@(userRole == "Admin" ? "Inbox" : "Chat")" class="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white transition hover:bg-primary-700">
+                        <i data-lucide="messages-square" class="h-4 w-4"></i>@(userRole == "Admin" ? "افتح صندوق الدعم" : "ابدأ محادثة مع الدعم")
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Auth" asp-action="Login" class="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white transition hover:bg-primary-700">
+                        <i data-lucide="log-in" class="h-4 w-4"></i>سجل الدخول للتواصل مع الدعم
+                    </a>
+                }
+            </div>
+        </div>
     </section>
 </div>

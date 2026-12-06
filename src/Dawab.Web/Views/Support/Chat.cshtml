@@ -1,0 +1,161 @@
+@model SupportChatViewModel
+@{
+    ViewData["Title"] = Model.IsAdmin ? $"محادثة مع {Model.UserName}" : "الدعم المباشر";
+}
+
+<div class="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <header class="flex flex-col justify-between gap-4 rounded-3xl bg-gradient-to-l from-[#063f2e] via-emerald-800 to-emerald-600 p-6 text-white shadow-xl sm:flex-row sm:items-center sm:p-8">
+        <div class="flex items-center gap-4">
+            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10"><i data-lucide="messages-square" class="h-7 w-7"></i></div>
+            <div>
+                <p class="text-xs font-bold text-emerald-100">فريق دواب معك</p>
+                <h1 class="mt-1 text-2xl font-black">@(Model.IsAdmin ? $"محادثة {Model.UserName}" : "الدعم المباشر")</h1>
+                <p class="mt-1 text-xs text-emerald-100/80">@(Model.IsAdmin ? "تواصل مباشر وآمن مع المستخدم" : "اسألنا عن حسابك أو التوثيق أو الاستثمار")</p>
+            </div>
+        </div>
+        @if (Model.IsAdmin)
+        {
+            <div class="flex flex-wrap gap-2">
+                <a asp-action="Inbox" class="inline-flex items-center gap-2 rounded-xl border border-white/30 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/10"><i data-lucide="arrow-right" class="h-4 w-4"></i>كل المحادثات</a>
+                <form asp-action="SetClosed" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.ConversationId" />
+                    <input type="hidden" name="isClosed" value="@(!Model.IsClosed)" />
+                    <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-emerald-900 transition hover:bg-emerald-50"><i data-lucide="@(Model.IsClosed ? "folder-open" : "archive")" class="h-4 w-4"></i>@(Model.IsClosed ? "إعادة فتح" : "إغلاق المحادثة")</button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <a asp-controller="Home" asp-action="Help" class="inline-flex items-center gap-2 self-start rounded-xl border border-white/30 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/10"><i data-lucide="circle-help" class="h-4 w-4"></i>الأسئلة الشائعة</a>
+        }
+    </header>
+
+    <section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg">
+        <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-5 py-4 sm:px-7">
+            <div class="flex items-center gap-3">
+                <span class="relative flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-800"><i data-lucide="@(Model.IsAdmin ? "user-round" : "headset")" class="h-5 w-5"></i><span class="absolute bottom-0 left-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-500"></span></span>
+                <div>
+                    <p class="font-black text-slate-900">@(Model.IsAdmin ? Model.UserName : "مركز مساعدة دواب")</p>
+                    <p class="text-[11px] font-semibold text-emerald-700">فريق الدعم • محادثة خاصة</p>
+                </div>
+            </div>
+            <div class="flex flex-col items-end gap-1">
+                @if (Model.IsClosed)
+                {
+                    <span class="rounded-full bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600">مغلقة</span>
+                }
+                else
+                {
+                    <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800">مفتوحة</span>
+                }
+                <span id="support-connection-status" class="text-[10px] font-semibold text-slate-400">تحديث تلقائي</span>
+            </div>
+        </div>
+
+        <div id="support-messages" class="flex min-h-[360px] max-h-[58vh] flex-col gap-4 overflow-y-auto bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-50/70 via-white to-slate-50 p-4 sm:p-7">
+            @if (Model.Messages.Count == 0)
+            {
+                <div id="support-empty-state" class="m-auto max-w-md py-10 text-center">
+                    <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-emerald-100 text-emerald-800"><i data-lucide="message-circle-heart" class="h-8 w-8"></i></span>
+                    <h2 class="mt-5 text-lg font-black text-slate-900">أهلًا بك في دعم دواب</h2>
+                    <p class="mt-2 text-sm leading-7 text-slate-500">@(Model.IsAdmin ? "ابدأ المحادثة بالرد على المستخدم." : "اكتب سؤالك وسيصلك الرد هنا. فريقنا جاهز لمساعدتك.")</p>
+                    @if (!Model.IsAdmin)
+                    {
+                        <div class="mt-5 flex flex-wrap justify-center gap-2">
+                            <button type="button" onclick="document.getElementById('support-message-input').value='أحتاج مساعدة في توثيق حسابي';document.getElementById('support-message-input').focus()" class="rounded-full border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-emerald-800 transition hover:bg-emerald-50">مساعدة في التوثيق</button>
+                            <button type="button" onclick="document.getElementById('support-message-input').value='أحتاج مساعدة بخصوص استثمار';document.getElementById('support-message-input').focus()" class="rounded-full border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-emerald-800 transition hover:bg-emerald-50">سؤال عن الاستثمار</button>
+                            <button type="button" onclick="document.getElementById('support-message-input').value='أواجه مشكلة تقنية في الموقع';document.getElementById('support-message-input').focus()" class="rounded-full border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-emerald-800 transition hover:bg-emerald-50">مشكلة تقنية</button>
+                        </div>
+                    }
+                </div>
+            }
+            @foreach (var message in Model.Messages)
+            {
+                <article data-support-message-id="@message.Id" class="flex @(message.IsMine ? "justify-start" : "justify-end")">
+                    <div class="max-w-[88%] sm:max-w-[75%]">
+                        <p class="mb-1 px-2 text-[10px] font-bold text-slate-400">@(message.IsMine ? (Model.IsAdmin ? "الإدارة" : "أنت") : message.SenderName)</p>
+                        <div class="rounded-2xl px-4 py-3 shadow-sm @(message.IsMine ? "rounded-tr-md bg-emerald-700 text-white" : "rounded-tl-md border border-slate-100 bg-white text-slate-800")">
+                            <p class="whitespace-pre-wrap break-words text-sm leading-7">@message.Body</p>
+                            <time class="mt-1 block text-left text-[10px] @(message.IsMine ? "text-emerald-100" : "text-slate-400")" datetime="@message.SentAt.ToString("O")">@message.SentAt.ToLocalTime().ToString("yyyy/MM/dd  hh:mm tt")</time>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+
+        @if (Model.IsClosed && !Model.IsAdmin)
+        {
+            <div class="border-t border-amber-100 bg-amber-50 px-5 py-3 text-center text-xs font-bold text-amber-800">المحادثة مؤرشفة؛ إرسال رسالة جديدة سيعيد فتحها تلقائيًا.</div>
+        }
+        <form asp-action="Send" method="post" class="border-t border-slate-100 bg-white p-4 sm:p-5">
+            @Html.AntiForgeryToken()
+            @if (Model.ConversationId.HasValue)
+            {
+                <input type="hidden" name="conversationId" value="@Model.ConversationId" />
+            }
+            <div class="flex items-end gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-2 transition focus-within:border-emerald-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-50">
+                <textarea id="support-message-input" name="body" rows="2" maxlength="2000" required placeholder="اكتب رسالتك هنا..." class="max-h-36 min-h-12 flex-1 resize-y border-0 bg-transparent px-3 py-2 text-sm leading-6 text-slate-800 outline-none placeholder:text-slate-400 focus:ring-0"></textarea>
+                <button type="submit" class="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-black text-white shadow-md transition hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-200"><i data-lucide="send" class="h-4 w-4"></i><span class="hidden sm:inline">إرسال</span></button>
+            </div>
+            <p class="mt-2 px-2 text-[10px] text-slate-400">حتى 2000 حرف • لا تشارك كلمة المرور أو رموز التحقق.</p>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        const supportMessages = document.getElementById('support-messages');
+        const supportStatus = document.getElementById('support-connection-status');
+        const supportKnownMessages = new Set(Array.from(document.querySelectorAll('[data-support-message-id]')).map(message => message.dataset.supportMessageId));
+        const supportUpdatesUrl = '@Url.Action("Updates", "Support", new { conversationId = Model.ConversationId })';
+        if (supportMessages) supportMessages.scrollTop = supportMessages.scrollHeight;
+
+        async function refreshSupportMessages() {
+            if (!supportUpdatesUrl || supportUpdatesUrl.includes('conversationId=') && supportUpdatesUrl.endsWith('conversationId=')) return;
+            try {
+                const response = await fetch(supportUpdatesUrl, { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+                if (!response.ok) throw new Error('Support messages could not be refreshed.');
+                const data = await response.json();
+                let addedMessage = false;
+                data.messages.forEach(message => {
+                    const messageId = message.id;
+                    if (supportKnownMessages.has(messageId)) return;
+                    supportKnownMessages.add(messageId);
+                    addedMessage = true;
+                    document.getElementById('support-empty-state')?.remove();
+                    const shouldScroll = supportMessages.scrollHeight - supportMessages.scrollTop - supportMessages.clientHeight < 80;
+                    const article = document.createElement('article');
+                    article.dataset.supportMessageId = messageId;
+                    article.className = `flex ${message.isMine ? 'justify-start' : 'justify-end'}`;
+                    const content = document.createElement('div');
+                    content.className = 'max-w-[88%] sm:max-w-[75%]';
+                    const sender = document.createElement('p');
+                    sender.className = 'mb-1 px-2 text-[10px] font-bold text-slate-400';
+                    sender.textContent = message.isMine ? '@(Model.IsAdmin ? "الإدارة" : "أنت")' : message.senderName;
+                    const bubble = document.createElement('div');
+                    bubble.className = `rounded-2xl px-4 py-3 shadow-sm ${message.isMine ? 'rounded-tr-md bg-emerald-700 text-white' : 'rounded-tl-md border border-slate-100 bg-white text-slate-800'}`;
+                    const body = document.createElement('p');
+                    body.className = 'whitespace-pre-wrap break-words text-sm leading-7';
+                    body.textContent = message.body;
+                    const sentAt = document.createElement('time');
+                    sentAt.className = `mt-1 block text-left text-[10px] ${message.isMine ? 'text-emerald-100' : 'text-slate-400'}`;
+                    sentAt.dateTime = message.createdAt;
+                    sentAt.textContent = new Date(message.createdAt).toLocaleString('ar-EG');
+                    bubble.append(body, sentAt);
+                    content.append(sender, bubble);
+                    article.append(content);
+                    supportMessages.append(article);
+                    if (shouldScroll) supportMessages.scrollTop = supportMessages.scrollHeight;
+                });
+                if (supportStatus) supportStatus.textContent = addedMessage ? 'وصلت رسالة جديدة' : 'متصل • تحديث تلقائي';
+            } catch {
+                if (supportStatus) supportStatus.textContent = 'تعذر التحديث • سنحاول مجددًا';
+            }
+        }
+
+        if (supportUpdatesUrl && !(supportUpdatesUrl.includes('conversationId=') && supportUpdatesUrl.endsWith('conversationId='))) {
+            window.setInterval(refreshSupportMessages, 8000);
+        }
+    </script>
+}

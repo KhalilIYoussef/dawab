@@ -137,6 +137,10 @@
                     }
                     @if (Context.Session.GetString("UserId") != null)
                     {
+                        @if (Context.Session.GetString("UserRole") != "Admin")
+                        {
+                            <a asp-controller="Support" asp-action="Chat" class="px-3 py-2 rounded-xl hover:text-primary hover:bg-primary-50 transition-colors @(ViewContext.RouteData.Values["controller"]?.ToString() == "Support" ? "text-primary font-bold bg-primary-50" : "")">الدعم المباشر</a>
+                        }
                         <a asp-controller="Account" asp-action="Profile" class="px-3 py-2 rounded-xl hover:text-primary hover:bg-primary-50 transition-colors @(ViewContext.RouteData.Values["controller"]?.ToString() == "Account" ? "text-primary font-bold bg-primary-50" : "")">الملف الشخصي</a>
                     }
                 </nav>
@@ -192,6 +196,10 @@
             }
             @if (Context.Session.GetString("UserId") != null)
             {
+                @if (Context.Session.GetString("UserRole") != "Admin")
+                {
+                    <a asp-controller="Support" asp-action="Chat" class="block py-2 text-gray-700 font-bold hover:text-primary">الدعم المباشر</a>
+                }
                 <a asp-controller="Account" asp-action="Profile" class="block py-2 text-gray-700 font-bold hover:text-primary">الملف الشخصي</a>
                 <a asp-controller="Auth" asp-action="Logout" class="block py-2 text-red-600 font-bold hover:text-red-700">تسجيل الخروج</a>
             }

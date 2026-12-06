@@ -1,0 +1,3 @@
+@{
+    Layout = Context.Session.GetString("UserRole") == "Admin" ? "_AdminLayout" : "_Layout";
+}

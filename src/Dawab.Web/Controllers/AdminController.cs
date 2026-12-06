@@ -12,20 +12,37 @@ public class AdminController : Controller
 {
     private readonly IAdminService _adminService;
     private readonly ICycleService _cycleService;
+    private readonly IInvestmentService _investmentService;
     private readonly IFileStorageService _fileStorage;
 
-    public AdminController(IAdminService adminService, ICycleService cycleService, IFileStorageService fileStorage)
+    public AdminController(IAdminService adminService, ICycleService cycleService, IInvestmentService investmentService, IFileStorageService fileStorage)
     {
         _adminService = adminService;
         _cycleService = cycleService;
+        _investmentService = investmentService;
         _fileStorage = fileStorage;
     }
 
     [HttpGet]
-    public async Task<IActionResult> Dashboard()
+    public async Task<IActionResult> Dashboard(Guid? investorId)
     {
         var model = await _adminService.GetDashboardDataAsync();
         SetPendingNotificationCounts(model);
+        if (investorId.HasValue)
+        {
+            var investor = await _adminService.GetUserReviewAsync(investorId.Value);
+            if (investor == null || investor.Role != Dawab.Domain.Enums.UserRole.Investor)
+            {
+                return NotFound();
+            }
+
+            model.InvestorPayouts = model.InvestorPayouts
+                .Where(payout => payout.InvestorId == investorId.Value)
+                .ToList();
+            ViewData["AdminPayoutInvestorName"] = investor.Name;
+            ViewData["AdminPayoutInvestorId"] = investor.Id;
+        }
+
         return View(model);
     }
 
@@ -40,6 +57,23 @@ public class AdminController : Controller
 
         SetPendingNotificationCounts(await _adminService.GetDashboardDataAsync());
         return View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> InvestorDetails(Guid id)
+    {
+        var investor = await _adminService.GetUserReviewAsync(id);
+        if (investor == null || investor.Role != Dawab.Domain.Enums.UserRole.Investor)
+        {
+            return NotFound();
+        }
+
+        SetPendingNotificationCounts(await _adminService.GetDashboardDataAsync());
+        return View(new AdminInvestorDetailsViewModel
+        {
+            Investor = investor,
+            Investments = await _investmentService.GetInvestorPortfolioAsync(id)
+        });
     }
 
     [HttpGet]

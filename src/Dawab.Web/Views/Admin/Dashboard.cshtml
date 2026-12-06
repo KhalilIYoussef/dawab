@@ -6,6 +6,7 @@
     var fundingCycles = Model.Cycles.Where(c => c.Status == Dawab.Domain.Enums.CycleStatus.Funding).ToList();
     var pendingInvestments = Model.Investments.Where(i => i.Status == Dawab.Domain.Enums.InvestmentStatus.PendingApproval).ToList();
     var totalInvested = Model.Investments.Where(i => i.Status == Dawab.Domain.Enums.InvestmentStatus.Approved).Sum(i => i.Amount);
+    var payoutInvestorName = ViewData["AdminPayoutInvestorName"] as string;
 }
 
 <div class="mx-auto max-w-[1500px] space-y-6">
@@ -131,11 +132,11 @@
                             {
                                 <tr class="hover:bg-amber-50/40 transition-colors">
                                     <td class="p-4">
-                                        <span class="font-bold text-gray-900 block text-sm">@inv.InvestorName</span>
+                                        <a asp-action="InvestorDetails" asp-route-id="@inv.InvestorId" class="font-bold text-emerald-800 hover:underline block text-sm">@inv.InvestorName</a>
                                         <span class="text-gray-400 text-[11px]">@inv.InvestorPhone</span>
                                     </td>
                                     <td class="p-4">
-                                        <span class="font-bold text-gray-800">@inv.CycleAnimalType</span>
+                                        <a asp-controller="Cycles" asp-action="Details" asp-route-id="@inv.CycleId" class="font-bold text-gray-800 hover:text-emerald-700 hover:underline">@inv.CycleAnimalType</a>
                                     </td>
                                     <td class="p-4">
                                         <span class="font-black text-gray-900 text-sm">@inv.Amount.ToString("N0") ج.م</span>
@@ -228,9 +229,11 @@
                             @foreach (var c in pendingCycles)
                             {
                                 <tr class="hover:bg-blue-50/40 transition-colors">
-                                    <td class="p-4 font-bold text-gray-900 text-sm">@c.AnimalType</td>
+                                    <td class="p-4 text-sm">
+                                        <a asp-controller="Cycles" asp-action="Details" asp-route-id="@c.Id" class="font-bold text-gray-900 hover:text-emerald-700 hover:underline">@c.AnimalType</a>
+                                    </td>
                                     <td class="p-4">
-                                        <span class="font-bold text-gray-800 block">@c.BreederName</span>
+                                        <a asp-action="ReviewUser" asp-route-id="@c.BreederId" class="font-bold text-gray-800 hover:text-emerald-700 hover:underline block">@c.BreederName</a>
                                         <span class="text-gray-400 text-[11px]">@c.BreederGovernorate</span>
                                     </td>
                                     <td class="p-4 font-black text-gray-900">@c.FundingGoal.ToString("N0") ج.م</td>
@@ -304,7 +307,18 @@
                     @foreach (var u in Model.Users)
                     {
                         <tr data-list-row data-role="@u.Role" data-status="@u.Status" class="hover:bg-gray-50/70 transition-colors">
-                            <td class="p-4"><a asp-action="ReviewUser" asp-route-id="@u.Id" class="font-bold text-slate-900 hover:text-emerald-700">@u.Name</a><a asp-action="ReviewUser" asp-route-id="@u.Id" class="mt-1 block text-[11px] font-bold text-emerald-700 hover:underline">فتح ملف المراجعة</a></td>
+                            <td class="p-4">
+                                @if (u.Role == Dawab.Domain.Enums.UserRole.Investor)
+                                {
+                                    <a asp-action="InvestorDetails" asp-route-id="@u.Id" class="font-bold text-slate-900 hover:text-emerald-700">@u.Name</a>
+                                    <a asp-action="InvestorDetails" asp-route-id="@u.Id" class="mt-1 block text-[11px] font-bold text-emerald-700 hover:underline">فتح ملف المستثمر</a>
+                                }
+                                else
+                                {
+                                    <a asp-action="ReviewUser" asp-route-id="@u.Id" class="font-bold text-slate-900 hover:text-emerald-700">@u.Name</a>
+                                    <a asp-action="ReviewUser" asp-route-id="@u.Id" class="mt-1 block text-[11px] font-bold text-emerald-700 hover:underline">فتح ملف المراجعة</a>
+                                }
+                            </td>
                             <td class="p-4 text-gray-600">@u.Phone</td>
                             <td class="p-4">
                                 <span class="px-2.5 py-1 rounded-lg text-[10px] font-black @(u.Role == Dawab.Domain.Enums.UserRole.Admin ? "bg-purple-100 text-purple-800" : (u.Role == Dawab.Domain.Enums.UserRole.Breeder ? "bg-orange-100 text-orange-800" : "bg-blue-100 text-blue-800"))">
@@ -410,8 +424,11 @@
                     @foreach (var c in Model.Cycles)
                     {
                         <tr data-list-row data-status="@c.Status" class="hover:bg-gray-50/70 transition-colors">
-                            <td class="p-4 font-bold text-gray-900">@c.AnimalType</td>
-                            <td class="p-4 text-gray-600">@c.BreederName</td>
+                            <td class="p-4">
+                                <a asp-controller="Cycles" asp-action="Details" asp-route-id="@c.Id" class="font-bold text-gray-900 hover:text-emerald-700 hover:underline">@c.AnimalType</a>
+                                <a asp-controller="Cycles" asp-action="Details" asp-route-id="@c.Id" class="mt-1 block text-[10px] font-bold text-blue-700 hover:underline">عرض تفاصيل الدورة</a>
+                            </td>
+                            <td class="p-4"><a asp-action="ReviewUser" asp-route-id="@c.BreederId" class="text-gray-600 hover:text-emerald-700 hover:underline">@c.BreederName</a></td>
                             <td class="p-4 font-bold text-gray-900">@c.FundingGoal.ToString("N0") ج.م</td>
                             <td class="p-4 font-bold text-primary">@c.CurrentFunding.ToString("N0") ج.م</td>
                             <td class="p-4">
@@ -619,8 +636,8 @@
                     @foreach (var inv in Model.Investments)
                     {
                         <tr data-list-row data-status="@inv.Status" class="hover:bg-gray-50/70 transition-colors">
-                            <td class="p-4 font-bold text-gray-900">@inv.InvestorName</td>
-                            <td class="p-4 text-gray-600">@inv.CycleAnimalType</td>
+                            <td class="p-4"><a asp-action="InvestorDetails" asp-route-id="@inv.InvestorId" class="font-bold text-emerald-800 hover:underline">@inv.InvestorName</a><span class="mt-1 block text-[10px] text-gray-400">فتح ملف المستثمر</span></td>
+                            <td class="p-4"><a asp-controller="Cycles" asp-action="Details" asp-route-id="@inv.CycleId" class="text-gray-600 hover:text-emerald-700 hover:underline">@inv.CycleAnimalType</a></td>
                             <td class="p-4 font-bold text-gray-900">@inv.Amount.ToString("N0") ج.م</td>
                             <td class="p-4 text-gray-500">@inv.PlatformFee.ToString("N0") ج.م</td>
                             <td class="p-4 text-blue-600 font-bold">@inv.AnimalInsuranceFee.ToString("N0") ج.م</td>
@@ -657,7 +674,20 @@
     <!-- TAB 5: SETTLEMENT PAYOUTS -->
     <div x-show="tab === 'payouts'" data-admin-list class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden animate-in fade-in">
         <div class="p-5 sm:p-6 border-b border-gray-100 space-y-4">
-            <div><h3 class="font-black text-gray-900 text-lg">مستحقات المستثمرين بعد التسوية</h3><p class="text-xs text-gray-500 mt-1">سجّل رقم مرجع التحويل بعد إتمامه فعلياً؛ لا يتم تحويل الأموال تلقائياً من المنصة.</p></div>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                    <h3 class="font-black text-gray-900 text-lg">مستحقات المستثمرين بعد التسوية</h3>
+                    <p class="text-xs text-gray-500 mt-1">سجّل رقم مرجع التحويل بعد إتمامه فعلياً؛ لا يتم تحويل الأموال تلقائياً من المنصة.</p>
+                    @if (!string.IsNullOrWhiteSpace(payoutInvestorName))
+                    {
+                        <p class="mt-2 text-xs font-bold text-purple-700">تُعرض مدفوعات المستثمر: @payoutInvestorName</p>
+                    }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(payoutInvestorName))
+                {
+                    <a asp-action="Dashboard" asp-route-tab="payouts" class="text-xs font-bold text-slate-600 hover:text-emerald-700 hover:underline">إلغاء التصفية</a>
+                }
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <input data-list-search placeholder="بحث بالمستثمر أو الدورة..." class="rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10" />
                 <select data-list-filter="status" class="rounded-xl border border-gray-200 px-3 py-2.5 text-sm"><option value="">كل حالات التحويل</option><option value="Pending">بانتظار التحويل</option><option value="Transferred">تم التحويل</option></select>
@@ -671,7 +701,8 @@
                     @foreach (var payout in Model.InvestorPayouts)
                     {
                         <tr data-list-row data-status="@(payout.IsTransferred ? "Transferred" : "Pending")">
-                            <td class="p-4 font-bold">@payout.InvestorName</td><td class="p-4">@payout.CycleAnimalType</td>
+                            <td class="p-4"><a asp-action="InvestorDetails" asp-route-id="@payout.InvestorId" class="font-bold text-emerald-800 hover:underline">@payout.InvestorName</a><span class="mt-1 block text-[10px] text-gray-400">فتح ملف المستثمر</span></td>
+                            <td class="p-4"><a asp-controller="Cycles" asp-action="Details" asp-route-id="@payout.CycleId" class="text-slate-700 hover:text-emerald-700 hover:underline">@payout.CycleAnimalType</a></td>
                             <td class="p-4">@payout.CapitalReturned.ToString("N2") ج.م</td><td class="p-4">@payout.ProfitShare.ToString("N2") ج.م</td>
                             <td class="p-4 font-black">@payout.TotalPayout.ToString("N2") ج.م</td>
                             <td class="p-4">

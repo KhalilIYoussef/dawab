@@ -1,0 +1,128 @@
+@model Dawab.Web.ViewModels.AdminInvestorDetailsViewModel
+@{
+    ViewData["Title"] = $"ملف المستثمر {Model.Investor.Name}";
+    var statusName = Model.Investor.Status switch
+    {
+        Dawab.Domain.Enums.UserStatus.Active => "نشط",
+        Dawab.Domain.Enums.UserStatus.Pending => "بانتظار المراجعة",
+        Dawab.Domain.Enums.UserStatus.Rejected => "مرفوض",
+        _ => "موقوف"
+    };
+}
+
+<div class="mx-auto max-w-6xl space-y-6">
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <div class="mb-2 flex items-center gap-2 text-xs font-bold text-emerald-700">
+                <a asp-action="Dashboard" asp-route-tab="investments" class="hover:underline">الاستثمارات</a>
+                <i data-lucide="chevron-left" class="h-3.5 w-3.5"></i>
+                <span>ملف المستثمر</span>
+            </div>
+            <h1 class="text-2xl font-black text-slate-900 sm:text-3xl">@Model.Investor.Name</h1>
+            <p class="mt-1 text-sm text-slate-500">تفاصيل الحساب والاستثمارات والمدفوعات المرتبطة به.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a asp-action="ReviewUser" asp-route-id="@Model.Investor.Id" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">
+                <i data-lucide="file-check-2" class="h-4 w-4"></i>مراجعة التوثيق
+            </a>
+            <a asp-action="Dashboard" asp-route-tab="investments" class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800">
+                <i data-lucide="arrow-right" class="h-4 w-4"></i>العودة للاستثمارات
+            </a>
+        </div>
+    </header>
+
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <article class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+            <span class="text-xs font-bold text-slate-500">رقم الهاتف</span>
+            <p class="mt-2 font-black text-slate-900" dir="ltr">@Model.Investor.Phone</p>
+        </article>
+        <article class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+            <span class="text-xs font-bold text-slate-500">حالة الحساب</span>
+            <p class="mt-2 font-black text-slate-900">@statusName</p>
+        </article>
+        <article class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+            <span class="text-xs font-bold text-slate-500">إجمالي الاستثمارات المعتمدة</span>
+            <p class="mt-2 font-black text-emerald-700">@Model.ApprovedInvestmentTotal.ToString("N2") ج.م</p>
+        </article>
+        <article class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+            <span class="text-xs font-bold text-slate-500">طلبات معلّقة / إجمالي مستحقات التسوية</span>
+            <p class="mt-2 font-black text-slate-900">@Model.PendingInvestmentsCount طلب · @Model.TotalPayout.ToString("N2") ج.م</p>
+        </article>
+    </section>
+
+    <section class="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
+        <div class="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div>
+                <h2 class="text-lg font-black text-slate-900">استثمارات المستثمر</h2>
+                <p class="mt-1 text-xs text-slate-500">اضغط على اسم الدورة لفتح تفاصيلها، أو افتح سجل المدفوعات لمراجعة التحويلات.</p>
+            </div>
+            <a asp-action="Dashboard" asp-route-tab="payouts" asp-route-investorId="@Model.Investor.Id" class="inline-flex items-center justify-center gap-2 rounded-xl bg-purple-50 px-4 py-2.5 text-xs font-bold text-purple-800 hover:bg-purple-100">
+                <i data-lucide="receipt-text" class="h-4 w-4"></i>مدفوعات هذا المستثمر
+            </a>
+        </div>
+
+        @if (Model.Investments.Count > 0)
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full text-right text-sm">
+                    <thead class="bg-slate-50 text-xs font-bold text-slate-500">
+                        <tr>
+                            <th class="p-4">الدورة</th>
+                            <th class="p-4">تاريخ الطلب</th>
+                            <th class="p-4">قيمة الاستثمار</th>
+                            <th class="p-4">حالة الطلب</th>
+                            <th class="p-4">التسوية والمدفوعات</th>
+                            <th class="p-4">روابط</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach (var investment in Model.Investments)
+                        {
+                            <tr class="align-top hover:bg-slate-50/70">
+                                <td class="p-4">
+                                    <a asp-controller="Cycles" asp-action="Details" asp-route-id="@investment.CycleId" class="font-black text-emerald-800 hover:underline">@investment.CycleAnimalType</a>
+                                    <span class="mt-1 block text-xs text-slate-500">@investment.HeadsCount وحدة</span>
+                                </td>
+                                <td class="p-4 text-slate-600">@investment.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td class="p-4">
+                                    <span class="font-black text-slate-900">@investment.Amount.ToString("N2") ج.م</span>
+                                    <span class="mt-1 block text-xs text-slate-500">الإجمالي المدفوع: @investment.TotalPaid.ToString("N2") ج.م</span>
+                                </td>
+                                <td class="p-4">
+                                    <span class="rounded-full px-2.5 py-1 text-xs font-bold @(investment.Status == Dawab.Domain.Enums.InvestmentStatus.Approved ? "bg-emerald-50 text-emerald-700" : investment.Status == Dawab.Domain.Enums.InvestmentStatus.PendingApproval ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-700")">
+                                        @(investment.Status == Dawab.Domain.Enums.InvestmentStatus.Approved ? "معتمد" : investment.Status == Dawab.Domain.Enums.InvestmentStatus.PendingApproval ? "قيد المراجعة" : investment.Status == Dawab.Domain.Enums.InvestmentStatus.Refunded ? "مسترد" : "مرفوض")
+                                    </span>
+                                </td>
+                                <td class="p-4 text-xs text-slate-600">
+                                    @if (investment.TotalPayout.HasValue)
+                                    {
+                                        <span class="block font-bold">إجمالي التسوية: @investment.TotalPayout.Value.ToString("N2") ج.م</span>
+                                        <span class="mt-1 block">@(investment.IsPayoutTransferred ? $"تم التحويل · {investment.PayoutTransferReference}" : "بانتظار التحويل")</span>
+                                        <a asp-action="Dashboard" asp-route-tab="payouts" asp-route-investorId="@Model.Investor.Id" class="mt-2 inline-block font-bold text-purple-700 hover:underline">فتح تفاصيل المدفوعات</a>
+                                    }
+                                    else
+                                    {
+                                        <span>لا توجد تسوية بعد</span>
+                                    }
+                                </td>
+                                <td class="p-4">
+                                    <div class="flex flex-col items-start gap-2">
+                                        <a asp-controller="Cycles" asp-action="Details" asp-route-id="@investment.CycleId" class="font-bold text-blue-700 hover:underline">تفاصيل الدورة</a>
+                                        @if (!string.IsNullOrWhiteSpace(investment.TransferReceiptUrl))
+                                        {
+                                            <a href="@investment.TransferReceiptUrl" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-600 hover:underline">إيصال التحويل</a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="p-10 text-center text-sm text-slate-500">لا توجد استثمارات مسجلة لهذا المستثمر.</div>
+        }
+    </section>
+</div>

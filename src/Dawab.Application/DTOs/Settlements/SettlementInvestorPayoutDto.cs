@@ -5,6 +5,7 @@ public class SettlementInvestorPayoutDto
     public Guid Id { get; set; }
     public Guid SettlementId { get; set; }
     public Guid InvestmentId { get; set; }
+    public Guid CycleId { get; set; }
     public Guid InvestorId { get; set; }
     public string InvestorName { get; set; } = string.Empty;
     public string CycleAnimalType { get; set; } = string.Empty;

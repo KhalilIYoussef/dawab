@@ -87,6 +87,7 @@ public class AdminService : IAdminService
                 Id = payout.Id,
                 SettlementId = payout.SettlementId,
                 InvestmentId = payout.InvestmentId,
+                CycleId = payout.Settlement.CycleId,
                 InvestorId = payout.InvestorId,
                 InvestorName = payout.Investor.Name,
                 CycleAnimalType = payout.Settlement.Cycle.AnimalType,

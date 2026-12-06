@@ -1,3 +1,5 @@
+using Dawab.Domain.Enums;
+
 namespace Dawab.Application.DTOs.Cycles;
 
 public class CreateCycleDto
@@ -18,5 +20,6 @@ public class CreateCycleDto
     public List<FatteningStageDto> Stages { get; set; } = new();
     public List<string> AnimalRegistrationNumbers { get; set; } = new();
     public List<int?> AnimalAgeMonths { get; set; } = new();
+    public List<AnimalGender?> AnimalGenders { get; set; } = new();
     public List<string> VaccineNames { get; set; } = new();
 }

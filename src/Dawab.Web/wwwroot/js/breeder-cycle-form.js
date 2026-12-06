@@ -79,6 +79,7 @@ function syncAnimalRegistrationRows() {
     rows.forEach((row, index) => {
         const registrationInput = row.querySelector('input[name^="AnimalRegistrationNumbers["]');
         const ageInput = row.querySelector('input[name^="AnimalAgeMonths["]');
+        const genderSelect = row.querySelector('select[name^="AnimalGenders["]');
         const registrationLabel = registrationInput?.closest("label");
         if (registrationLabel) {
             registrationLabel.firstChild.textContent = `رقم الرأس ${index + 1} في سجلات الهيئة`;
@@ -88,6 +89,9 @@ function syncAnimalRegistrationRows() {
         }
         if (ageInput) {
             ageInput.name = `AnimalAgeMonths[${index}]`;
+        }
+        if (genderSelect) {
+            genderSelect.name = `AnimalGenders[${index}]`;
         }
     });
 }

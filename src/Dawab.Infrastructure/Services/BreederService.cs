@@ -87,7 +87,10 @@ public class BreederService : IBreederService
         if (dto.AnimalRegistrationNumbers == null
             || dto.AnimalRegistrationNumbers.Count != dto.TotalHeads
             || dto.AnimalRegistrationNumbers.Any(number => !System.Text.RegularExpressions.Regex.IsMatch(number?.Trim() ?? string.Empty, @"^[A-Za-z0-9/-]{2,40}$"))
-            || dto.AnimalRegistrationNumbers.Select(number => number.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != dto.TotalHeads)
+            || dto.AnimalRegistrationNumbers.Select(number => number.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != dto.TotalHeads
+            || dto.AnimalGenders == null
+            || dto.AnimalGenders.Count != dto.TotalHeads
+            || dto.AnimalGenders.Any(gender => gender is null || !Enum.IsDefined(gender.Value)))
         {
             throw new InvalidOperationException("أدخل رقم تسجيل بيطري صحيحاً وفريداً لكل رأس.");
         }

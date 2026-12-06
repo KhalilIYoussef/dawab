@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Dawab.Application.DTOs.Cycles;
+using Dawab.Domain.Enums;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Dawab.Web.ViewModels;
@@ -24,6 +25,7 @@ public class CreateCycleViewModel : IValidatableObject
 
     public List<string> AnimalRegistrationNumbers { get; set; } = new() { string.Empty };
     public List<int?> AnimalAgeMonths { get; set; } = new() { null };
+    public List<AnimalGender?> AnimalGenders { get; set; } = new() { null };
 
     [Range(typeof(decimal), "1", "100000000", ErrorMessage = "أدخل تكلفة صحيحة للرأس.")]
     public decimal StartPricePerHead { get; set; }
@@ -72,6 +74,11 @@ public class CreateCycleViewModel : IValidatableObject
         else if (AnimalAgeMonths.Any(age => age is null or < 1 or > 240))
         {
             yield return new ValidationResult("عمر كل حيوان يجب أن يكون بين شهر واحد و20 سنة.", new[] { nameof(AnimalAgeMonths) });
+        }
+
+        if (AnimalGenders == null || AnimalGenders.Count != TotalHeads || AnimalGenders.Any(gender => gender is null || !Enum.IsDefined(gender.Value)))
+        {
+            yield return new ValidationResult("اختر جنس كل حيوان: ذكر أو أنثى.", new[] { nameof(AnimalGenders) });
         }
 
         if (Stages?.Any(stage => stage != null

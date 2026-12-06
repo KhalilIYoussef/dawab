@@ -1,4 +1,5 @@
 using Dawab.Application.DTOs.Cycles;
+using Dawab.Domain.Enums;
 using FluentValidation;
 
 namespace Dawab.Application.Validators;
@@ -26,6 +27,12 @@ public class CreateCycleDtoValidator : AbstractValidator<CreateCycleDto>
         RuleFor(x => x.AnimalAgeMonths)
             .Must((dto, ages) => ages != null && ages.Count == dto.TotalHeads && ages.All(age => age is >= 1 and <= 240))
             .WithMessage("أدخل عمر كل حيوان بالشهور بين شهر واحد و20 سنة.");
+
+        RuleFor(x => x.AnimalGenders)
+            .Must((dto, genders) => genders != null
+                && genders.Count == dto.TotalHeads
+                && genders.All(gender => gender.HasValue && Enum.IsDefined(gender.Value)))
+            .WithMessage("اختر جنس كل حيوان: ذكر أو أنثى.");
 
         RuleFor(x => x.InitialWeight)
             .GreaterThan(0).WithMessage("الوزن الابتدائي يجب أن يكون أكبر من الصفر");

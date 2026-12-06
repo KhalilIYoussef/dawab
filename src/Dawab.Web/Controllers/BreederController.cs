@@ -77,6 +77,8 @@ public class BreederController : Controller
         model.StartPricePerHead = model.Animals[0].DefaultPricePerHead;
         model.ExpectedDurationDays = model.Animals[0].DefaultDurationDays;
         model.AnimalRegistrationNumbers = new List<string> { string.Empty };
+        model.AnimalAgeMonths = new List<int?> { null };
+        model.AnimalGenders = new List<AnimalGender?> { null };
         model.Stages = new List<FatteningStageDto>();
         model.VaccineNames = new List<string>();
         return View(model);
@@ -103,6 +105,7 @@ public class BreederController : Controller
         model.VaccineNames ??= new List<string>();
         model.AnimalRegistrationNumbers ??= new List<string>();
         model.AnimalAgeMonths ??= new List<int?>();
+        model.AnimalGenders ??= new List<AnimalGender?>();
         contractImages ??= new List<IFormFile>();
 
         for (var index = 0; index < model.Stages.Count; index++)
@@ -186,6 +189,7 @@ public class BreederController : Controller
                 return stage;
             }).ToList(),
             AnimalAgeMonths = model.AnimalAgeMonths,
+            AnimalGenders = model.AnimalGenders,
             VaccineNames = model.VaccineNames.Where(vaccine => !string.IsNullOrWhiteSpace(vaccine)).ToList()
         };
 

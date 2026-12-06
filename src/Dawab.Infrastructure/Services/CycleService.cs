@@ -105,6 +105,9 @@ public class CycleService : ICycleService
             || dto.AnimalAgeMonths == null
             || dto.AnimalAgeMonths.Count != dto.TotalHeads
             || dto.AnimalAgeMonths.Any(age => age is null or < 1 or > 240)
+            || dto.AnimalGenders == null
+            || dto.AnimalGenders.Count != dto.TotalHeads
+            || dto.AnimalGenders.Any(gender => gender is null || !Enum.IsDefined(gender.Value))
             || dto.ContractDocumentUrls == null
             || dto.ContractDocumentUrls.Count is < 1 or > 8)
         {
@@ -179,7 +182,8 @@ public class CycleService : ICycleService
             cycle.AnimalRegistrations.Add(new CycleAnimalRegistration
             {
                 RegistrationNumber = registrationNumbers[index],
-                AgeInMonths = dto.AnimalAgeMonths[index]
+                AgeInMonths = dto.AnimalAgeMonths[index],
+                Gender = dto.AnimalGenders[index]
             });
         }
 
@@ -334,6 +338,7 @@ public class CycleService : ICycleService
             }).ToList(),
             AnimalRegistrationNumbers = c.AnimalRegistrations.OrderBy(registration => registration.RegistrationNumber).Select(registration => registration.RegistrationNumber).ToList(),
             AnimalAgeMonths = c.AnimalRegistrations.OrderBy(registration => registration.RegistrationNumber).Select(registration => registration.AgeInMonths).ToList(),
+            AnimalGenders = c.AnimalRegistrations.OrderBy(registration => registration.RegistrationNumber).Select(registration => registration.Gender).ToList(),
             MandatoryVaccines = c.VaccinePlans.Select(v => v.VaccineName).ToList()
         };
     }

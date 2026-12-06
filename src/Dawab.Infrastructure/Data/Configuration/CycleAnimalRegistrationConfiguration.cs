@@ -14,6 +14,8 @@ public class CycleAnimalRegistrationConfiguration : IEntityTypeConfiguration<Cyc
 
         builder.Property(registration => registration.AgeInMonths);
 
+        builder.Property(registration => registration.Gender);
+
         builder.HasIndex(registration => registration.RegistrationNumber)
             .IsUnique();
 

@@ -20,7 +20,7 @@
             <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-white/10 text-2xl font-black">
                 @if (!string.IsNullOrWhiteSpace(Model.ProfilePictureUrl))
                 {
-                    <img src="@Model.ProfilePictureUrl" alt="@Model.Name" class="h-full w-full object-cover" />
+                    <img src="@Model.ProfilePictureUrl" alt="@Model.Name" class="h-full w-full object-contain p-1" />
                 }
                 else
                 {

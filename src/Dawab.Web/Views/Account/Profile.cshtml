@@ -16,10 +16,10 @@
     <section class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="h-24 bg-gradient-to-l from-primary-700 to-primary-500"></div>
         <div class="px-6 pb-6 -mt-10 flex flex-col md:flex-row md:items-end gap-4">
-            <div class="w-24 h-24 rounded-full border-4 border-white bg-primary-50 shadow-md overflow-hidden flex items-center justify-center text-3xl font-black text-primary">
+            <div class="w-24 h-24 rounded-full border-4 border-white bg-white shadow-md overflow-hidden flex items-center justify-center text-3xl font-black text-primary">
                 @if (!string.IsNullOrWhiteSpace(Model.ProfilePictureUrl))
                 {
-                    <img src="@Model.ProfilePictureUrl" alt="@Model.Name" class="w-full h-full object-cover" />
+                    <img src="@Model.ProfilePictureUrl" alt="@Model.Name" class="w-full h-full object-contain p-1" />
                 }
                 else
                 {

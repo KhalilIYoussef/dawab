@@ -1,9 +1,13 @@
+@using Microsoft.EntityFrameworkCore
+@inject Dawab.Application.Common.Interfaces.IApplicationDbContext DbContext
 @{
     var adminPendingUsers = ViewData["AdminPendingUsers"] as int? ?? 0;
     var adminPendingCycles = ViewData["AdminPendingCycles"] as int? ?? 0;
     var adminPendingInvestments = ViewData["AdminPendingInvestments"] as int? ?? 0;
     var adminPendingPayouts = ViewData["AdminPendingPayouts"] as int? ?? 0;
     var adminNotificationCount = ViewData["AdminNotificationCount"] as int? ?? 0;
+    var adminUnreadSupportMessages = await DbContext.SupportMessages.CountAsync(message => !message.IsRead && message.SenderUserId == message.Conversation.UserId);
+    var adminActivityCount = adminNotificationCount + adminUnreadSupportMessages;
 }
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -109,21 +113,25 @@
                 <div class="relative">
                     <button type="button" aria-label="الإشعارات" @@click="notificationsOpen = !notificationsOpen" :aria-expanded="notificationsOpen.toString()" aria-controls="admin-notifications-menu" class="relative flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition hover:bg-white/20">
                         <i data-lucide="bell" class="h-5 w-5"></i>
-                        @if (adminNotificationCount > 0)
+                        @if (adminActivityCount > 0)
                         {
-                            <span class="absolute -left-1 -top-1 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-black text-white">@adminNotificationCount</span>
+                            <span class="absolute -left-1 -top-1 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-black text-white">@adminActivityCount</span>
                         }
                     </button>
                     <div id="admin-notifications-menu" x-cloak x-show="notificationsOpen" @@click.outside="notificationsOpen = false" class="absolute left-0 top-full z-50 mt-3 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-800 shadow-2xl">
                         <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
                             <span class="font-black">إشعارات المتابعة</span>
-                            <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800">@adminNotificationCount معلّق</span>
+                            <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800">@adminActivityCount معلّق</span>
                         </div>
                         <div class="p-2">
-                            @if (adminNotificationCount == 0)
+                            @if (adminActivityCount == 0)
                             {
-                                <p class="px-3 py-5 text-center text-sm text-slate-500">لا توجد طلبات تحتاج إلى مراجعة حاليًا.</p>
+                                <p class="px-3 py-5 text-center text-sm text-slate-500">لا توجد طلبات أو رسائل جديدة تحتاج إلى متابعة.</p>
                             }
+                            <a asp-controller="Support" asp-action="Inbox" class="flex items-center justify-between rounded-xl px-3 py-3 text-sm transition hover:bg-slate-50">
+                                <span><i data-lucide="messages-square" class="ml-2 inline h-4 w-4 text-emerald-700"></i>رسائل دعم غير مقروءة</span>
+                                <span class="rounded-full px-2 py-1 text-xs font-black @(adminUnreadSupportMessages > 0 ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-500")">@adminUnreadSupportMessages</span>
+                            </a>
                             @if (adminPendingUsers > 0)
                             {
                                 <a asp-controller="Admin" asp-action="Dashboard" asp-route-tab="users" class="flex items-center justify-between rounded-xl px-3 py-3 text-sm transition hover:bg-slate-50">
@@ -189,75 +197,45 @@
                 </div>
 
                 <nav class="flex gap-1.5 overflow-x-auto px-3 py-2 lg:flex-col lg:overflow-y-auto lg:px-3 lg:py-0" aria-label="القائمة الرئيسية">
-                    <a asp-controller="Support" asp-action="Inbox" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs sm:text-sm text-right font-bold text-emerald-100/75 transition-all hover:bg-white/10 hover:text-white">
-                        <i data-lucide="messages-square" class="h-4.5 w-4.5 shrink-0"></i>
-                        <span>محادثات الدعم</span>
+                    <p class="hidden px-4 pb-1 pt-2 text-[10px] font-black tracking-wide text-emerald-300/60 lg:block">الرئيسية</p>
+                    <button @@click="setTab('overview')" :class="tab === 'overview' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
+                        <i data-lucide="layout-dashboard" class="h-5 w-5 shrink-0"></i><span>الرئيسية والإحصائيات</span>
+                    </button>
+
+                    <p class="hidden px-4 pb-1 pt-4 text-[10px] font-black tracking-wide text-emerald-300/60 lg:block">إدارة المنصة</p>
+                    <button @@click="setTab('users')" :class="tab === 'users' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
+                        <i data-lucide="users-round" class="h-5 w-5 shrink-0"></i><span>المستخدمون والتوثيق</span>
+                        @if (adminPendingUsers > 0) { <span class="mr-auto rounded-full bg-blue-400/20 px-2 py-0.5 text-[10px] font-black text-blue-100">@adminPendingUsers</span> }
+                    </button>
+                    <button @@click="setTab('cycles')" :class="tab === 'cycles' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
+                        <i data-lucide="beef" class="h-5 w-5 shrink-0"></i><span>دورات التسمين</span>
+                        @if (adminPendingCycles > 0) { <span class="mr-auto rounded-full bg-orange-400/20 px-2 py-0.5 text-[10px] font-black text-orange-100">@adminPendingCycles</span> }
+                    </button>
+                    <button @@click="setTab('animals')" :class="tab === 'animals' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
+                        <i data-lucide="paw-print" class="h-5 w-5 shrink-0"></i><span>سلالات الثروة الحيوانية</span>
+                    </button>
+
+                    <p class="hidden px-4 pb-1 pt-4 text-[10px] font-black tracking-wide text-emerald-300/60 lg:block">الاستثمار والتشغيل</p>
+                    <button @@click="setTab('investments')" :class="tab === 'investments' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
+                        <i data-lucide="wallet-cards" class="h-5 w-5 shrink-0"></i><span>التحويلات والاستثمارات</span>
+                        @if (adminPendingInvestments > 0) { <span class="mr-auto rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-black text-amber-100">@adminPendingInvestments</span> }
+                    </button>
+                    <button @@click="setTab('payouts')" :class="tab === 'payouts' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
+                        <i data-lucide="badge-egyptian-pound-sign" class="h-5 w-5 shrink-0"></i><span>تسويات الأرباح</span>
+                        @if (adminPendingPayouts > 0) { <span class="mr-auto rounded-full bg-purple-400/20 px-2 py-0.5 text-[10px] font-black text-purple-100">@adminPendingPayouts</span> }
+                    </button>
+                    <button @@click="setTab('monitoring')" :class="tab === 'monitoring' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
+                        <i data-lucide="chart-no-axes-combined" class="h-5 w-5 shrink-0"></i><span>المتابعة والأوزان البيطرية</span>
+                    </button>
+                    <button @@click="setTab('insurance')" :class="tab === 'insurance' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right transition-all sm:text-sm">
+                        <i data-lucide="shield-check" class="h-5 w-5 shrink-0"></i><span>التأمين والمطالبات</span>
+                    </button>
+
+                    <p class="hidden px-4 pb-1 pt-4 text-[10px] font-black tracking-wide text-emerald-300/60 lg:block">التواصل</p>
+                    <a asp-controller="Support" asp-action="Inbox" class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs text-right font-bold text-emerald-100/75 transition-all hover:bg-white/10 hover:text-white sm:text-sm @(ViewContext.RouteData.Values["controller"]?.ToString() == "Support" ? "bg-emerald-600 text-white shadow-md" : "")">
+                        <i data-lucide="messages-square" class="h-5 w-5 shrink-0"></i><span>محادثات الدعم</span>
+                        @if (adminUnreadSupportMessages > 0) { <span class="mr-auto rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-black text-white">@adminUnreadSupportMessages</span> }
                     </a>
-                    <!-- Tab 1: Overview -->
-                    <button @@click="setTab('overview')" 
-                            :class="tab === 'overview' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'"
-                            class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs sm:text-sm text-right transition-all">
-                        <i data-lucide="layout-dashboard" class="h-4.5 w-4.5 shrink-0"></i>
-                        <span>الرئيسية والإحصائيات</span>
-                    </button>
-
-                    <!-- Tab 2: Investments -->
-                    <button @@click="setTab('investments')" 
-                            :class="tab === 'investments' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'"
-                            class="flex w-full shrink-0 items-center justify-between rounded-xl px-4 py-3 text-xs sm:text-sm text-right transition-all">
-                        <div class="flex items-center gap-3">
-                            <i data-lucide="wallet-cards" class="h-4.5 w-4.5 shrink-0"></i>
-                            <span>التحويلات والطلبات</span>
-                        </div>
-                    </button>
-
-                    <!-- Tab 3: Cycles -->
-                    <button @@click="setTab('cycles')" 
-                            :class="tab === 'cycles' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'"
-                            class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs sm:text-sm text-right transition-all">
-                        <i data-lucide="calendar-days" class="h-4.5 w-4.5 shrink-0"></i>
-                        <span>إدارة دورات التسمين</span>
-                    </button>
-
-                    <!-- Tab 4: Users & KYC -->
-                    <button @@click="setTab('users')" 
-                            :class="tab === 'users' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'"
-                            class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs sm:text-sm text-right transition-all">
-                        <i data-lucide="users-round" class="h-4.5 w-4.5 shrink-0"></i>
-                        <span>المستخدمون والتوثيق (KYC)</span>
-                    </button>
-
-                    <!-- Tab 5: Animals Catalog -->
-                    <button @@click="setTab('animals')" 
-                            :class="tab === 'animals' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'"
-                            class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs sm:text-sm text-right transition-all">
-                        <i data-lucide="beef" class="h-4.5 w-4.5 shrink-0"></i>
-                        <span>سلالات الثروة الحيوانية</span>
-                    </button>
-
-                    <!-- Tab 6: Settlements -->
-                    <button @@click="setTab('payouts')" 
-                            :class="tab === 'payouts' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'"
-                            class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs sm:text-sm text-right transition-all">
-                        <i data-lucide="receipt-text" class="h-4.5 w-4.5 shrink-0"></i>
-                        <span>تسويات الأرباح</span>
-                    </button>
-
-                    <!-- Tab 7: Monitoring -->
-                    <button @@click="setTab('monitoring')" 
-                            :class="tab === 'monitoring' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'"
-                            class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs sm:text-sm text-right transition-all">
-                        <i data-lucide="line-chart" class="h-4.5 w-4.5 shrink-0"></i>
-                        <span>المتابعة والأوزان البيطرية</span>
-                    </button>
-
-                    <!-- Tab 8: Insurance -->
-                    <button @@click="setTab('insurance')" 
-                            :class="tab === 'insurance' ? 'bg-emerald-600 text-white shadow-md font-black' : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-bold'"
-                            class="flex w-full shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-xs sm:text-sm text-right transition-all">
-                        <i data-lucide="shield-check" class="h-4.5 w-4.5 shrink-0"></i>
-                        <span>صندوق التأمين والمطالبات</span>
-                    </button>
                 </nav>
             </div>
 

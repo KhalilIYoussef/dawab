@@ -190,6 +190,7 @@ public class SupportController : Controller
                 : RedirectToAction(nameof(Chat));
         }
 
+        var sentAt = DateTime.UtcNow;
         SupportConversation? conversation;
         if (role == UserRole.Admin)
         {
@@ -204,10 +205,10 @@ public class SupportController : Controller
             conversation = await _context.SupportConversations.SingleOrDefaultAsync(item => item.UserId == senderId);
             if (conversation == null)
             {
-                conversation = new SupportConversation { UserId = senderId };
+                conversation = new SupportConversation { UserId = senderId, LastMessageAt = sentAt };
                 _context.SupportConversations.Add(conversation);
+                await _context.SaveChangesAsync();
             }
-            conversation.IsClosed = false;
         }
 
         if (conversation == null)
@@ -215,14 +216,15 @@ public class SupportController : Controller
             return NotFound();
         }
 
-        conversation.LastMessageAt = DateTime.UtcNow;
-        conversation.Messages.Add(new SupportMessage
+        await _context.SaveSupportMessageAsync(new SupportMessage
         {
+            ConversationId = conversation.Id,
             SenderUserId = senderId,
             Body = body,
-            IsRead = false
-        });
-        await _context.SaveChangesAsync();
+            IsRead = false,
+            CreatedAt = sentAt,
+            UpdatedAt = sentAt
+        }, reopenConversation: role != UserRole.Admin);
 
         return role == UserRole.Admin
             ? RedirectToAction(nameof(Conversation), new { id = conversation.Id })
@@ -231,7 +233,7 @@ public class SupportController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SetClosed(Guid id, bool isClosed)
+    public async Task<IActionResult> SetClosed(Guid id, bool isClosed, bool returnToInbox = false)
     {
         if (!IsCurrentUserAdmin())
         {
@@ -247,7 +249,31 @@ public class SupportController : Controller
         conversation.IsClosed = isClosed;
         await _context.SaveChangesAsync();
         TempData["SuccessMessage"] = isClosed ? "تم إغلاق المحادثة." : "تمت إعادة فتح المحادثة.";
-        return RedirectToAction(nameof(Conversation), new { id });
+        return returnToInbox
+            ? RedirectToAction(nameof(Inbox))
+            : RedirectToAction(nameof(Conversation), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        if (!IsCurrentUserAdmin())
+        {
+            return Forbid();
+        }
+
+        var conversation = await _context.SupportConversations
+            .SingleOrDefaultAsync(item => item.Id == id);
+        if (conversation == null)
+        {
+            return NotFound();
+        }
+
+        _context.SupportConversations.Remove(conversation);
+        await _context.SaveChangesAsync();
+        TempData["SuccessMessage"] = "تم حذف تذكرة الدعم ورسائلها.";
+        return RedirectToAction(nameof(Inbox));
     }
 
     private static SupportChatViewModel BuildChatViewModel(

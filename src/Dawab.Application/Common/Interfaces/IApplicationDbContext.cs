@@ -27,5 +27,6 @@ public interface IApplicationDbContext
     DbSet<SupportConversation> SupportConversations { get; }
     DbSet<SupportMessage> SupportMessages { get; }
 
+    Task SaveSupportMessageAsync(SupportMessage message, bool reopenConversation, CancellationToken cancellationToken = default);
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

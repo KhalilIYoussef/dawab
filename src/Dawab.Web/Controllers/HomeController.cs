@@ -71,9 +71,11 @@ public class HomeController : Controller
         return View();
     }
 
-    public IActionResult Error(string? message)
+    public IActionResult Error()
     {
-        ViewBag.ErrorMessage = message;
-        return View();
+        return View("Error", new Models.ErrorViewModel
+        {
+            RequestId = HttpContext.TraceIdentifier
+        });
     }
 }

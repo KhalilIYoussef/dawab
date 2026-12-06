@@ -34,6 +34,56 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<SupportConversation> SupportConversations => Set<SupportConversation>();
     public DbSet<SupportMessage> SupportMessages => Set<SupportMessage>();
 
+    public async Task SaveSupportMessageAsync(
+        SupportMessage message,
+        bool reopenConversation,
+        CancellationToken cancellationToken = default)
+    {
+        if (!Database.IsRelational())
+        {
+            var conversation = await SupportConversations.SingleOrDefaultAsync(
+                item => item.Id == message.ConversationId,
+                cancellationToken);
+            if (conversation == null)
+            {
+                throw new InvalidOperationException("The support conversation no longer exists.");
+            }
+
+            conversation.LastMessageAt = message.CreatedAt;
+            if (reopenConversation)
+            {
+                conversation.IsClosed = false;
+            }
+
+            SupportMessages.Add(message);
+            await SaveChangesAsync(cancellationToken);
+            return;
+        }
+
+        var strategy = Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await Database.BeginTransactionAsync(cancellationToken);
+            if (reopenConversation)
+            {
+                await Database.ExecuteSqlInterpolatedAsync(
+                    $"UPDATE [SupportConversations] SET [LastMessageAt] = {message.CreatedAt}, [IsClosed] = 0 WHERE [Id] = {message.ConversationId}",
+                    cancellationToken);
+            }
+            else
+            {
+                await Database.ExecuteSqlInterpolatedAsync(
+                    $"UPDATE [SupportConversations] SET [LastMessageAt] = {message.CreatedAt} WHERE [Id] = {message.ConversationId}",
+                    cancellationToken);
+            }
+
+            await Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO [SupportMessages] ([Id], [ConversationId], [SenderUserId], [Body], [IsRead], [CreatedAt], [UpdatedAt]) VALUES ({message.Id}, {message.ConversationId}, {message.SenderUserId}, {message.Body}, {message.IsRead}, {message.CreatedAt}, {message.UpdatedAt})",
+                cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        });
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

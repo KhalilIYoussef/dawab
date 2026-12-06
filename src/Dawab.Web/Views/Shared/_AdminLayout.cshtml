@@ -1,3 +1,10 @@
+@{
+    var adminPendingUsers = ViewData["AdminPendingUsers"] as int? ?? 0;
+    var adminPendingCycles = ViewData["AdminPendingCycles"] as int? ?? 0;
+    var adminPendingInvestments = ViewData["AdminPendingInvestments"] as int? ?? 0;
+    var adminPendingPayouts = ViewData["AdminPendingPayouts"] as int? ?? 0;
+    var adminNotificationCount = ViewData["AdminNotificationCount"] as int? ?? 0;
+}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -57,15 +64,18 @@
     <script src="https://unpkg.com/htmx.org@2.0.4"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
+        html { font-size: 15px; }
         * { font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif; }
         body { font-family: 'Cairo', sans-serif; }
         .htmx-indicator { display: none; }
         .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: inline-block; }
+        [x-cloak] { display: none !important; }
     </style>
 </head>
 <body class="min-h-screen bg-[#f3f7f4] text-slate-800 antialiased" 
       x-data="{ 
           tab: new URLSearchParams(window.location.search).get('tab') || 'overview',
+          notificationsOpen: false,
           setTab(t) {
               this.tab = t;
               const url = new URL(window.location.href);
@@ -96,6 +106,55 @@
 
             <!-- Right Controls: View Site & User Info -->
             <div class="flex items-center gap-3">
+                <div class="relative">
+                    <button type="button" aria-label="الإشعارات" @@click="notificationsOpen = !notificationsOpen" :aria-expanded="notificationsOpen.toString()" aria-controls="admin-notifications-menu" class="relative flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition hover:bg-white/20">
+                        <i data-lucide="bell" class="h-5 w-5"></i>
+                        @if (adminNotificationCount > 0)
+                        {
+                            <span class="absolute -left-1 -top-1 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-black text-white">@adminNotificationCount</span>
+                        }
+                    </button>
+                    <div id="admin-notifications-menu" x-cloak x-show="notificationsOpen" @@click.outside="notificationsOpen = false" class="absolute left-0 top-full z-50 mt-3 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-800 shadow-2xl">
+                        <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+                            <span class="font-black">إشعارات المتابعة</span>
+                            <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800">@adminNotificationCount معلّق</span>
+                        </div>
+                        <div class="p-2">
+                            @if (adminNotificationCount == 0)
+                            {
+                                <p class="px-3 py-5 text-center text-sm text-slate-500">لا توجد طلبات تحتاج إلى مراجعة حاليًا.</p>
+                            }
+                            @if (adminPendingUsers > 0)
+                            {
+                                <a asp-controller="Admin" asp-action="Dashboard" asp-route-tab="users" class="flex items-center justify-between rounded-xl px-3 py-3 text-sm transition hover:bg-slate-50">
+                                    <span><i data-lucide="users-round" class="ml-2 inline h-4 w-4 text-blue-600"></i>حسابات بانتظار المراجعة</span>
+                                    <span class="rounded-full bg-blue-50 px-2 py-1 text-xs font-black text-blue-700">@adminPendingUsers</span>
+                                </a>
+                            }
+                            @if (adminPendingCycles > 0)
+                            {
+                                <a asp-controller="Admin" asp-action="Dashboard" asp-route-tab="cycles" class="flex items-center justify-between rounded-xl px-3 py-3 text-sm transition hover:bg-slate-50">
+                                    <span><i data-lucide="calendar-days" class="ml-2 inline h-4 w-4 text-orange-600"></i>دورات بانتظار الاعتماد</span>
+                                    <span class="rounded-full bg-orange-50 px-2 py-1 text-xs font-black text-orange-700">@adminPendingCycles</span>
+                                </a>
+                            }
+                            @if (adminPendingInvestments > 0)
+                            {
+                                <a asp-controller="Admin" asp-action="Dashboard" asp-route-tab="investments" class="flex items-center justify-between rounded-xl px-3 py-3 text-sm transition hover:bg-slate-50">
+                                    <span><i data-lucide="wallet-cards" class="ml-2 inline h-4 w-4 text-amber-600"></i>تحويلات بانتظار المراجعة</span>
+                                    <span class="rounded-full bg-amber-50 px-2 py-1 text-xs font-black text-amber-700">@adminPendingInvestments</span>
+                                </a>
+                            }
+                            @if (adminPendingPayouts > 0)
+                            {
+                                <a asp-controller="Admin" asp-action="Dashboard" asp-route-tab="payouts" class="flex items-center justify-between rounded-xl px-3 py-3 text-sm transition hover:bg-slate-50">
+                                    <span><i data-lucide="receipt-text" class="ml-2 inline h-4 w-4 text-purple-600"></i>مستحقات بانتظار التحويل</span>
+                                    <span class="rounded-full bg-purple-50 px-2 py-1 text-xs font-black text-purple-700">@adminPendingPayouts</span>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
                 <a asp-controller="Home" asp-action="Index" target="_blank" 
                    class="hidden sm:inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3.5 py-2 rounded-xl border border-white/15 transition-all">
                     <span>زيارة المنصة</span>

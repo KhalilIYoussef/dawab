@@ -83,7 +83,24 @@ public class InvestmentsController : Controller
         }
 
         var cycle = await _cycleService.GetCycleByIdAsync(cycleId);
-        if (cycle == null || cycle.Status != CycleStatus.Funding || cycle.RemainingFunding <= 0)
+        if (cycle == null
+            || cycle.Status != CycleStatus.Funding
+            || cycle.RemainingFunding <= 0
+            || cycle.StartPricePerHead <= 0
+            || cycle.AvailableHeads <= 0)
+        {
+            return NotFound();
+        }
+
+        var pendingInvestments = _context.Investments
+            .Where(investment => investment.CycleId == cycleId && investment.Status == InvestmentStatus.PendingApproval);
+        var pendingAmount = await pendingInvestments.SumAsync(investment => (decimal?)investment.Amount) ?? 0m;
+        var pendingHeads = await pendingInvestments.SumAsync(investment => (int?)investment.HeadsCount) ?? 0;
+        var remainingAmount = Math.Max(0m, cycle.RemainingFunding - pendingAmount);
+        var remainingHeads = Math.Max(0, cycle.AvailableHeads - pendingHeads);
+        var availableAmount = Math.Min(remainingAmount, remainingHeads * cycle.StartPricePerHead);
+        var maximumAmount = Math.Floor(availableAmount / cycle.StartPricePerHead) * cycle.StartPricePerHead;
+        if (maximumAmount < cycle.StartPricePerHead)
         {
             return NotFound();
         }
@@ -94,7 +111,7 @@ public class InvestmentsController : Controller
         {
             Cycle = cycle,
             Amount = cycle.StartPricePerHead,
-            HeadsCount = 1,
+            MaximumAmount = maximumAmount,
             HasAnimalInsurance = true,
             PlatformFee = feeCalc.PlatformFee,
             AnimalInsuranceFee = feeCalc.AnimalInsuranceFee,

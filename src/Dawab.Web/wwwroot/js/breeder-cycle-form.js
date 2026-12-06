@@ -180,9 +180,169 @@ document.addEventListener("click", (event) => {
     }
 });
 
-document.getElementById("create-cycle-form")?.addEventListener("submit", () => {
-    syncAnimalRegistrationRows();
-    document.querySelectorAll("#stage-rows, #vaccine-rows").forEach((container) => {
-        renumberRows(container);
+const cycleForm = document.getElementById("create-cycle-form");
+const clientValidationSummary = document.getElementById("client-validation-summary");
+const touchedFields = new WeakSet();
+let submitAttempted = false;
+let liveErrorId = 0;
+
+function getLiveErrorElement(field) {
+    let error = field.parentElement?.querySelector(":scope > [data-live-error]");
+    if (!error) {
+        error = document.createElement("span");
+        error.dataset.liveError = "";
+        error.id = `cycle-live-error-${liveErrorId++}`;
+        error.className = "mt-1 block text-xs text-red-600";
+        error.setAttribute("aria-live", "polite");
+        field.insertAdjacentElement("afterend", error);
+    }
+
+    const describedBy = (field.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
+    if (!describedBy.includes(error.id)) {
+        describedBy.push(error.id);
+        field.setAttribute("aria-describedby", describedBy.join(" "));
+    }
+    return error;
+}
+
+function nativeValidationMessage(field) {
+    const validity = field.validity;
+    if (validity.valid) return "";
+    if (validity.valueMissing) return "هذا الحقل مطلوب.";
+    if (validity.typeMismatch) return "أدخل قيمة بصيغة صحيحة.";
+    if (validity.patternMismatch) return "تحقق من صيغة القيمة المدخلة.";
+    if (validity.rangeUnderflow) return `القيمة يجب ألا تقل عن ${field.min}.`;
+    if (validity.rangeOverflow) return `القيمة يجب ألا تزيد عن ${field.max}.`;
+    if (validity.stepMismatch) return "أدخل قيمة رقمية صحيحة.";
+    if (validity.badInput) return "أدخل قيمة صحيحة.";
+    return "تحقق من القيمة المدخلة.";
+}
+
+function collectLiveValidationErrors() {
+    const errors = new Map();
+    if (!(cycleForm instanceof HTMLFormElement)) return errors;
+
+    const setError = (field, message) => {
+        if (field instanceof HTMLElement && message) errors.set(field, message);
+    };
+
+    cycleForm.querySelectorAll("input, select, textarea").forEach((field) => {
+        if (field instanceof HTMLInputElement && (field.type === "hidden" || field.type === "checkbox")) return;
+        const message = nativeValidationMessage(field);
+        if (message) setError(field, message);
     });
-});
+
+    if (initialWeightInput instanceof HTMLInputElement
+        && targetWeightInput instanceof HTMLInputElement
+        && Number(initialWeightInput.value) > 0
+        && Number(targetWeightInput.value) > 0
+        && Number(targetWeightInput.value) <= Number(initialWeightInput.value)) {
+        setError(targetWeightInput, "الوزن المستهدف يجب أن يكون أكبر من الوزن الحالي.");
+    }
+
+    const registrationInputs = [...(registrationRows?.querySelectorAll('input[name^="AnimalRegistrationNumbers["]') ?? [])];
+    const registrationPattern = /^[A-Za-z0-9/-]{2,40}$/;
+    const registrationValues = new Map();
+    registrationInputs.forEach((field) => {
+        const value = field.value.trim();
+        if (value && !registrationPattern.test(value)) {
+            setError(field, "رقم التسجيل يجب أن يتكون من 2 إلى 40 حرفاً أو رقماً أو شرطة.");
+        }
+        if (value) {
+            const normalized = value.toLocaleLowerCase();
+            if (registrationValues.has(normalized)) {
+                setError(field, "لا يمكن تكرار رقم التسجيل البيطري في نفس الدورة.");
+                setError(registrationValues.get(normalized), "لا يمكن تكرار رقم التسجيل البيطري في نفس الدورة.");
+            } else {
+                registrationValues.set(normalized, field);
+            }
+        }
+    });
+
+    const stageRows = document.querySelectorAll("#stage-rows [data-dynamic-row]");
+    stageRows.forEach((row) => {
+        const stageName = row.querySelector('[data-property="StageName"]');
+        if (!stageName?.value.trim()) return;
+        if (stageName.value.length > 100) setError(stageName, "اسم المرحلة يجب ألا يتجاوز 100 حرف.");
+        row.querySelectorAll('input[type="number"]').forEach((field) => {
+            if (field.value !== "" && Number(field.value) < 0) setError(field, "لا يمكن أن تكون كمية العلف سالبة.");
+        });
+    });
+
+    const contractInput = cycleForm.querySelector('input[name="contractImages"]');
+    if (contractInput instanceof HTMLInputElement) {
+        const files = [...(contractInput.files ?? [])];
+        if (files.length < 1 || files.length > 8) {
+            setError(contractInput, "ارفع من صورة واحدة إلى 8 صور لصفحات العقد.");
+        } else if (files.some((file) => file.size > 2_500_000 || !isSupportedImage(file))) {
+            setError(contractInput, "كل صورة عقد يجب أن تكون JPG أو PNG أو WebP وبحجم لا يتجاوز 2.5 ميجابايت.");
+        }
+    }
+
+    if (cycleImageInput instanceof HTMLInputElement && cycleImageInput.files?.length) {
+        const file = cycleImageInput.files[0];
+        if (file.size > 5 * 1024 * 1024 || !isSupportedImage(file)) {
+            setError(cycleImageInput, "الصورة يجب أن تكون JPG أو PNG أو WebP وبحجم لا يتجاوز 5 ميجابايت.");
+        }
+    }
+
+    return errors;
+}
+
+function isSupportedImage(file) {
+    const supportedTypes = ["image/jpeg", "image/png", "image/webp"];
+    const supportedExtensions = /\.(jpe?g|png|webp)$/i;
+    return supportedTypes.includes(file.type) || supportedExtensions.test(file.name);
+}
+
+function renderLiveValidation(errors, showAll = false) {
+    if (!(cycleForm instanceof HTMLFormElement)) return;
+    const fields = cycleForm.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]), select, textarea');
+    fields.forEach((field) => {
+        const message = errors.get(field) ?? "";
+        const shouldShow = showAll || touchedFields.has(field);
+        let errorElement = field.parentElement?.querySelector(":scope > [data-live-error]");
+        if (shouldShow && message && !errorElement) {
+            errorElement = getLiveErrorElement(field);
+        }
+        if (errorElement) errorElement.textContent = shouldShow ? message : "";
+        field.setAttribute("aria-invalid", shouldShow && message ? "true" : "false");
+        field.classList.toggle("border-red-500", shouldShow && Boolean(message));
+        field.classList.toggle("focus:border-red-500", shouldShow && Boolean(message));
+    });
+
+    if (clientValidationSummary instanceof HTMLElement) {
+        const messages = [...new Set([...errors.values()])];
+        clientValidationSummary.textContent = showAll && messages.length
+            ? `راجع البيانات التالية: ${messages.join(" ")}`
+            : "";
+        clientValidationSummary.classList.toggle("hidden", !(showAll && messages.length));
+    }
+}
+
+function refreshLiveValidation(changedField) {
+    if (changedField instanceof HTMLElement) touchedFields.add(changedField);
+    const errors = collectLiveValidationErrors();
+    renderLiveValidation(errors, submitAttempted);
+}
+
+if (cycleForm instanceof HTMLFormElement) {
+    cycleForm.addEventListener("input", (event) => refreshLiveValidation(event.target));
+    cycleForm.addEventListener("change", (event) => refreshLiveValidation(event.target));
+    cycleForm.addEventListener("focusout", (event) => refreshLiveValidation(event.target));
+    cycleForm.addEventListener("submit", (event) => {
+        syncAnimalRegistrationRows();
+        document.querySelectorAll("#stage-rows, #vaccine-rows").forEach((container) => {
+            renumberRows(container);
+        });
+        submitAttempted = true;
+        const errors = collectLiveValidationErrors();
+        renderLiveValidation(errors, true);
+        if (errors.size > 0) {
+            event.preventDefault();
+            const firstInvalidField = errors.keys().next().value;
+            firstInvalidField?.focus();
+            firstInvalidField?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    });
+}

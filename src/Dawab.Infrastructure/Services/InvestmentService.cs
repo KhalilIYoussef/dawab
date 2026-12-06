@@ -59,9 +59,20 @@ public class InvestmentService : IInvestmentService
             throw new InvalidOperationException("الدورة غير متاحة للاستثمار حالياً.");
         }
 
-        if (dto.HeadsCount <= 0 || dto.Amount <= 0 || dto.Amount != cycle.StartPricePerHead * dto.HeadsCount)
+        if (dto.Amount <= 0 || cycle.StartPricePerHead <= 0)
         {
-            throw new InvalidOperationException("مبلغ الاستثمار يجب أن يطابق تكلفة الرأس مضروبة في عدد الرؤوس.");
+            throw new InvalidOperationException("أدخل مبلغاً صحيحاً للاستثمار.");
+        }
+
+        var requestedHeads = dto.Amount / cycle.StartPricePerHead;
+        if (requestedHeads != decimal.Truncate(requestedHeads) || requestedHeads > int.MaxValue)
+        {
+            throw new InvalidOperationException("مبلغ الاستثمار يجب أن يكون من مضاعفات قيمة الوحدة الاستثمارية.");
+        }
+        var headsCount = (int)requestedHeads;
+        if (headsCount <= 0)
+        {
+            throw new InvalidOperationException("مبلغ الاستثمار أقل من قيمة الوحدة الاستثمارية.");
         }
 
         var pendingInvestments = await _context.Investments
@@ -69,9 +80,9 @@ public class InvestmentService : IInvestmentService
             .ToListAsync();
         var remaining = cycle.FundingGoal - cycle.CurrentFunding - pendingInvestments.Sum(investment => investment.Amount);
         var remainingHeads = cycle.AvailableHeads - pendingInvestments.Sum(investment => investment.HeadsCount);
-        if (dto.Amount > remaining || dto.HeadsCount > remainingHeads)
+        if (dto.Amount > remaining || headsCount > remainingHeads)
         {
-            throw new InvalidOperationException($"الكمية أو المبلغ المطلوب أكبر من المتاح للدورة (المتبقي {Math.Max(0, remainingHeads)} رأس، {Math.Max(0, remaining):N0} ج.م).");
+            throw new InvalidOperationException($"المبلغ المطلوب أكبر من المتاح للدورة حالياً ({Math.Max(0, remaining):N0} ج.م).");
         }
 
         var fees = await CalculateFeesAsync(dto.Amount, dto.HasAnimalInsurance);
@@ -81,7 +92,7 @@ public class InvestmentService : IInvestmentService
             InvestorId = investorId,
             CycleId = dto.CycleId,
             Amount = dto.Amount,
-            HeadsCount = dto.HeadsCount,
+            HeadsCount = headsCount,
             PlatformFee = fees.PlatformFee,
             HasAnimalInsurance = dto.HasAnimalInsurance,
             AnimalInsuranceFee = fees.AnimalInsuranceFee,

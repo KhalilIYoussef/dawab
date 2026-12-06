@@ -18,8 +18,9 @@
             <p class="text-xs text-gray-400 mt-1">أدخل البيانات الأساسية وارفع الصور المطلوبة؛ خطة التغذية والتحصينات اختيارية ويمكن إضافتها لاحقًا.</p>
         </div>
 
-        <form id="create-cycle-form" asp-action="CreateCycle" method="post" enctype="multipart/form-data" class="space-y-6">
+        <form id="create-cycle-form" asp-action="CreateCycle" method="post" enctype="multipart/form-data" class="space-y-6" novalidate>
             @Html.AntiForgeryToken()
+            <div id="client-validation-summary" role="alert" aria-live="assertive" class="hidden text-sm text-red-700 bg-red-50 border border-red-100 p-4 rounded-xl"></div>
             @if (!ViewData.ModelState.IsValid)
             {
                 <div asp-validation-summary="All" class="text-sm text-red-700 bg-red-50 border border-red-100 p-4 rounded-xl"></div>

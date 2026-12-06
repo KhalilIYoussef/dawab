@@ -1,9 +1,9 @@
 @model Dawab.Web.ViewModels.InvestModalViewModel
 
-<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in" x-data="{ open: true, hasInsurance: true }" x-show="open" data-price-per-head="@Model.Cycle.StartPricePerHead">
-    <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl max-h-[90dvh] overflow-y-auto border border-gray-100 flex flex-col">
+<div class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in" x-data="{ open: true }" x-show="open">
+    <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl max-h-[84dvh] overflow-hidden border border-gray-100 flex flex-col">
         <!-- Header -->
-        <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50 sticky top-0 z-10">
+        <div class="px-4 py-3.5 border-b border-gray-100 flex justify-between items-center bg-gray-50/50 shrink-0">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-primary-50 text-primary flex items-center justify-center font-bold">
                     <i data-lucide="wallet" class="w-5 h-5"></i>
@@ -19,29 +19,30 @@
         </div>
 
         <!-- Form Body -->
-        <form asp-controller="Investments" asp-action="Submit" method="post" enctype="multipart/form-data" class="p-4 sm:p-6 space-y-5 sm:space-y-6">
+        <form asp-controller="Investments" asp-action="Submit" method="post" enctype="multipart/form-data" class="min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4">
             @Html.AntiForgeryToken()
             <input type="hidden" name="CycleId" value="@Model.Cycle.Id" />
 
             <!-- Mini Cycle Card -->
-            <div class="flex items-center gap-4 bg-primary-50/60 p-3.5 rounded-2xl border border-primary-100">
-                <img src="@Model.Cycle.ImageUrl" alt="@Model.Cycle.AnimalType" class="w-16 h-16 rounded-xl object-cover shrink-0">
+            <div class="flex items-center gap-3 bg-primary-50/60 p-3 rounded-2xl border border-primary-100">
+                <img src="@Model.Cycle.ImageUrl" alt="@Model.Cycle.AnimalType" class="w-14 h-14 rounded-xl object-cover shrink-0">
                 <div>
                     <h4 class="font-bold text-gray-900 text-sm">@Model.Cycle.AnimalType</h4>
                     <span class="text-xs text-primary font-bold">المتبقي للتمويل: @Model.Cycle.RemainingFunding.ToString("N0") ج.م</span>
                 </div>
             </div>
 
-            <div class="space-y-1.5">
-                <label for="heads-count" class="block text-xs font-bold text-gray-700">عدد الرؤوس التي ترغب في استثمارها</label>
-                <input type="number" id="heads-count" name="HeadsCount" value="1" min="1" max="@Model.Cycle.AvailableHeads" data-unit-price="@Model.Cycle.StartPricePerHead" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" required />
-                <p class="text-[11px] text-gray-500">السعر للرأس: @Model.Cycle.StartPricePerHead.ToString("N2") ج.م</p>
-                <input type="hidden" id="amount-input" name="Amount" value="@Model.Cycle.StartPricePerHead" hx-get="/Investments/CalculateFee" hx-trigger="change" hx-target="#fee-breakdown" hx-include="#insurance-checkbox" />
-                <div class="rounded-xl bg-gray-50 px-4 py-3 text-sm">إجمالي الاستثمار: <strong id="investment-total">@Model.Cycle.StartPricePerHead.ToString("N2") ج.م</strong></div>
+            <div class="space-y-2">
+                <label for="amount-input" class="block text-sm font-bold text-gray-800">مبلغ الاستثمار (جنيه مصري)</label>
+                <div class="relative">
+                    <input type="number" id="amount-input" name="Amount" value="@Model.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)" min="@Model.Cycle.StartPricePerHead.ToString(System.Globalization.CultureInfo.InvariantCulture)" max="@Model.MaximumAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)" step="@Model.Cycle.StartPricePerHead.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-unit-price="@Model.Cycle.StartPricePerHead.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-max-amount="@Model.MaximumAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)" hx-get="/Investments/CalculateFee" hx-trigger="input changed delay:300ms" hx-target="#fee-breakdown" hx-include="#insurance-checkbox" class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 pl-14 text-base font-black text-gray-900 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" required />
+                    <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">ج.م</span>
+                </div>
+                <p class="text-xs leading-5 text-gray-500">قيمة الوحدة الاستثمارية: @Model.Cycle.StartPricePerHead.ToString("N2") ج.م. أدخل مبلغًا من مضاعفاتها، بحد أقصى @Model.MaximumAmount.ToString("N0") ج.م.</p>
             </div>
 
             <!-- Animal Life Insurance Option -->
-            <div class="p-4 rounded-2xl border transition-all bg-blue-50/70 border-blue-100 space-y-2">
+            <div class="p-3 rounded-2xl border transition-all bg-blue-50/70 border-blue-100 space-y-2">
                 <div class="flex items-center justify-between">
                     <label class="flex items-center gap-3 cursor-pointer">
                         <input type="checkbox" 
@@ -76,7 +77,7 @@
             </div>
 
             <!-- Payment Instructions -->
-            <div class="p-4 bg-orange-50 border border-orange-100 rounded-2xl text-xs space-y-1.5" role="note">
+            <div class="p-3 bg-orange-50 border border-orange-100 rounded-2xl text-xs space-y-1" role="note">
                 <div class="flex items-center gap-1.5 font-bold text-orange-900">
                     <i data-lucide="triangle-alert" class="w-4 h-4 text-orange-600"></i>
                     <span>تنبيه قبل التحويل</span>
@@ -87,11 +88,11 @@
             <!-- Receipt Upload -->
             <div class="space-y-1.5">
                 <label class="block text-xs font-bold text-gray-700">إرفاق صورة إيصال التحويل البنكي أو إنستاباي</label>
-                <input type="file" name="receiptFile" accept="image/*" class="w-full text-xs text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 cursor-pointer" required />
+                <input type="file" name="receiptFile" accept="image/jpeg,image/png,image/webp" class="w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 cursor-pointer" required />
             </div>
 
             <!-- Submit Button -->
-            <button type="submit" class="w-full py-4 bg-primary hover:bg-primary-700 text-white font-black rounded-2xl text-sm shadow-xl shadow-primary/20 transition-all flex items-center justify-center gap-2">
+            <button type="submit" class="w-full py-3 bg-primary hover:bg-primary-700 text-white font-black rounded-xl text-sm shadow-lg shadow-primary/20 transition-all flex items-center justify-center gap-2">
                 <i data-lucide="check-circle" class="w-4 h-4"></i>
                 <span>تأكيد وإرسال طلب الاستثمار</span>
             </button>
@@ -100,16 +101,5 @@
 </div>
 
 <script>
-    const headsInput = document.getElementById('heads-count');
-    const amountInput = document.getElementById('amount-input');
-    const investmentTotal = document.getElementById('investment-total');
-    if (headsInput instanceof HTMLInputElement && amountInput instanceof HTMLInputElement && investmentTotal) {
-        headsInput.addEventListener('input', () => {
-            const amount = Math.max(0, Number(headsInput.value) || 0) * Number(headsInput.dataset.unitPrice);
-            amountInput.value = amount.toFixed(2);
-            investmentTotal.textContent = new Intl.NumberFormat('ar-EG', { minimumFractionDigits: 2 }).format(amount) + ' ج.م';
-            amountInput.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-    }
     lucide.createIcons();
 </script>

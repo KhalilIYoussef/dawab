@@ -1,4 +1,5 @@
 using Dawab.Application.Common.Interfaces;
+using Dawab.Application.DTOs.Dashboard;
 using Dawab.Application.DTOs.Settlements;
 using Dawab.Web.Filters;
 using Dawab.Web.ViewModels;
@@ -24,6 +25,7 @@ public class AdminController : Controller
     public async Task<IActionResult> Dashboard()
     {
         var model = await _adminService.GetDashboardDataAsync();
+        SetPendingNotificationCounts(model);
         return View(model);
     }
 
@@ -31,7 +33,13 @@ public class AdminController : Controller
     public async Task<IActionResult> ReviewUser(Guid id)
     {
         var model = await _adminService.GetUserReviewAsync(id);
-        return model == null ? NotFound() : View(model);
+        if (model == null)
+        {
+            return NotFound();
+        }
+
+        SetPendingNotificationCounts(await _adminService.GetDashboardDataAsync());
+        return View(model);
     }
 
     [HttpGet]
@@ -307,6 +315,20 @@ public class AdminController : Controller
         }
 
         return RedirectToDashboardTab(tab);
+    }
+
+    private void SetPendingNotificationCounts(AdminDashboardDto dashboard)
+    {
+        var pendingUsers = dashboard.Users.Count(user => user.Status == Dawab.Domain.Enums.UserStatus.Pending);
+        var pendingCycles = dashboard.Cycles.Count(cycle => cycle.Status == Dawab.Domain.Enums.CycleStatus.Pending);
+        var pendingInvestments = dashboard.Investments.Count(investment => investment.Status == Dawab.Domain.Enums.InvestmentStatus.PendingApproval);
+        var pendingPayouts = dashboard.InvestorPayouts.Count(payout => !payout.IsTransferred);
+
+        ViewData["AdminPendingUsers"] = pendingUsers;
+        ViewData["AdminPendingCycles"] = pendingCycles;
+        ViewData["AdminPendingInvestments"] = pendingInvestments;
+        ViewData["AdminPendingPayouts"] = pendingPayouts;
+        ViewData["AdminNotificationCount"] = pendingUsers + pendingCycles + pendingInvestments + pendingPayouts;
     }
 
     private IActionResult RedirectToDashboardTab(string? tab)

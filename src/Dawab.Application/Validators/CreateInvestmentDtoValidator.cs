@@ -11,9 +11,6 @@ public class CreateInvestmentDtoValidator : AbstractValidator<CreateInvestmentDt
             .NotEmpty().WithMessage("معرف الدورة مطلوب");
 
         RuleFor(x => x.Amount)
-            .GreaterThanOrEqualTo(500).WithMessage("أقل مبلغ للاستثمار هو 500 جنيه مصري");
-
-        RuleFor(x => x.HeadsCount)
-            .GreaterThan(0).WithMessage("عدد الرؤوس يجب ألا يقل عن رأس واحدة");
+            .GreaterThan(0).WithMessage("أدخل مبلغاً صحيحاً للاستثمار.");
     }
 }

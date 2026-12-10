@@ -57,6 +57,7 @@ public class AdminController : Controller
         }
 
         SetPendingNotificationCounts(await _adminService.GetDashboardDataAsync());
+        ViewData["KycApprovalIssues"] = await _adminService.GetUserKycApprovalIssuesAsync(id);
         return View(model);
     }
 
@@ -122,12 +123,22 @@ public class AdminController : Controller
             return RedirectToAction(nameof(ReviewUser), new { id });
         }
 
+        if (approve)
+        {
+            var approvalIssues = await _adminService.GetUserKycApprovalIssuesAsync(id);
+            if (approvalIssues.Count > 0)
+            {
+                TempData["ErrorMessage"] = "لا يمكن اعتماد التوثيق بعد. النواقص: " + string.Join(" ", approvalIssues);
+                return RedirectToAction(nameof(ReviewUser), new { id });
+            }
+        }
+
         var updated = approve
             ? await _adminService.ApproveUserAsync(id)
             : await _adminService.RejectUserAsync(id, reason!.Trim());
         TempData[updated ? "SuccessMessage" : "ErrorMessage"] = updated
             ? approve ? "تم اعتماد التوثيق وتفعيل الحساب." : "تم رفض التوثيق وحفظ سبب الرفض."
-            : "تعذر اعتماد التوثيق؛ تأكد من اكتمال بيانات ومستندات المستخدم ومراجعتها أولاً.";
+            : "تعذر إتمام المراجعة؛ ربما تغيرت بيانات المستخدم أثناء المراجعة. حدّث الصفحة وحاول مرة أخرى.";
         return RedirectToAction(nameof(ReviewUser), new { id });
     }
 
@@ -244,24 +255,33 @@ public class AdminController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> ApproveCycle(Guid id, string tab = "overview")
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ApproveCycle(Guid id, string tab = "overview", string? returnUrl = null)
     {
         var adminId = GetCurrentAdminId();
         var approved = await _adminService.ApproveCycleAsync(id, adminId);
         TempData[approved ? "SuccessMessage" : "ErrorMessage"] = approved
             ? "تم اعتماد الدورة وفتحها للتمويل."
             : "تعذر اعتماد الدورة؛ تحقق من حالتها وتأكد من وجود رقم العقد وصور جميع صفحاته.";
-        return RedirectToDashboardTab(tab);
+        return RedirectAfterCycleReview(returnUrl, tab);
     }
 
     [HttpPost]
-    public async Task<IActionResult> RejectCycle(Guid id, string? reason, string tab = "overview")
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RejectCycle(Guid id, string? reason, string tab = "overview", string? returnUrl = null)
     {
+        reason = reason?.Trim();
+        if (string.IsNullOrWhiteSpace(reason) || reason.Length > 500)
+        {
+            TempData["ErrorMessage"] = "اكتب سبب الرفض، على ألا يتجاوز 500 حرف.";
+            return RedirectAfterCycleReview(returnUrl, tab);
+        }
+
         var rejected = await _adminService.RejectCycleAsync(id, GetCurrentAdminId(), reason);
         TempData[rejected ? "SuccessMessage" : "ErrorMessage"] = rejected
             ? "تم رفض الدورة وإبلاغ المربي بالحالة من خلال لوحة التحكم."
             : "تعذر رفض الدورة؛ قد لا تكون في انتظار المراجعة.";
-        return RedirectToDashboardTab(tab);
+        return RedirectAfterCycleReview(returnUrl, tab);
     }
 
     [HttpPost]
@@ -438,6 +458,13 @@ public class AdminController : Controller
         var validTabs = new[] { "overview", "users", "cycles", "animals", "monitoring", "investments", "payouts", "insurance" };
         var selectedTab = validTabs.Contains(tab, StringComparer.Ordinal) ? tab : "overview";
         return RedirectToAction(nameof(Dashboard), new { tab = selectedTab });
+    }
+
+    private IActionResult RedirectAfterCycleReview(string? returnUrl, string? tab)
+    {
+        return !string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)
+            ? Redirect(returnUrl)
+            : RedirectToDashboardTab(tab);
     }
 
     private Guid GetCurrentAdminId()

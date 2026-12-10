@@ -3,4 +3,5 @@
   <Project Path="src/Dawab.Application/Dawab.Application.csproj" />
   <Project Path="src/Dawab.Infrastructure/Dawab.Infrastructure.csproj" />
   <Project Path="src/Dawab.Web/Dawab.Web.csproj" />
+  <Project Path="tests/Dawab.Tests/Dawab.Tests.csproj" />
 </Solution>

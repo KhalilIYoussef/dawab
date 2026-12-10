@@ -1,6 +1,7 @@
 @model Dawab.Application.DTOs.Users.AdminUserReviewDto
 @{
     ViewData["Title"] = $"مراجعة ملف {Model.Name}";
+    var kycApprovalIssues = ViewData["KycApprovalIssues"] as IReadOnlyList<string> ?? Array.Empty<string>();
     var roleName = Model.Role == Dawab.Domain.Enums.UserRole.Breeder ? "مربي" : Model.Role == Dawab.Domain.Enums.UserRole.Investor ? "مستثمر" : "إدارة";
     var statusName = Model.Status == Dawab.Domain.Enums.UserStatus.Active ? "نشط" : Model.Status == Dawab.Domain.Enums.UserStatus.Rejected ? "مرفوض" : Model.Status == Dawab.Domain.Enums.UserStatus.Suspended ? "موقوف" : "بانتظار المراجعة";
 }
@@ -128,11 +129,23 @@
             <div class="rounded-3xl border border-slate-100 bg-white p-5 shadow-sm sm:p-6">
                 <div class="mb-4 flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><i data-lucide="clipboard-check" class="h-5 w-5"></i></span><div><h3 class="font-black text-slate-900">قرار مراجعة التوثيق</h3><p class="text-xs text-slate-500">اعتماد البيانات أو توضيح سبب الرفض</p></div></div>
                 <div class="space-y-4">
+                    @if (kycApprovalIssues.Count > 0)
+                    {
+                        <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+                            <p class="text-sm font-black text-amber-900">لا يمكن تفعيل الحساب قبل استكمال التالي:</p>
+                            <ul class="mt-2 list-inside list-disc space-y-1 text-xs leading-6 text-amber-800">
+                                @foreach (var issue in kycApprovalIssues)
+                                {
+                                    <li>@issue</li>
+                                }
+                            </ul>
+                        </div>
+                    }
                     <form asp-action="ReviewUserKyc" method="post">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="id" value="@Model.Id" />
                         <input type="hidden" name="approve" value="true" />
-                        <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-800"><i data-lucide="check" class="h-4 w-4"></i>اعتماد التوثيق وتفعيل الحساب</button>
+                        <button type="submit" disabled="@(kycApprovalIssues.Count > 0)" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-300"><i data-lucide="check" class="h-4 w-4"></i>اعتماد التوثيق وتفعيل الحساب</button>
                     </form>
                     <form asp-action="ReviewUserKyc" method="post" class="space-y-3">
                         @Html.AntiForgeryToken()

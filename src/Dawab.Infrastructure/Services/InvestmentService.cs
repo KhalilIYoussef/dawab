@@ -80,9 +80,14 @@ public class InvestmentService : IInvestmentService
             .ToListAsync();
         var remaining = cycle.FundingGoal - cycle.CurrentFunding - pendingInvestments.Sum(investment => investment.Amount);
         var remainingHeads = cycle.AvailableHeads - pendingInvestments.Sum(investment => investment.HeadsCount);
+        if (remaining <= 0 || remainingHeads <= 0)
+        {
+            throw new InvalidOperationException("لم تعد هناك وحدات متاحة في هذه الدورة؛ تم حجز أو تمويل الوحدات المتبقية. حدّث الفرص واختر دورة أخرى.");
+        }
         if (dto.Amount > remaining || headsCount > remainingHeads)
         {
-            throw new InvalidOperationException($"المبلغ المطلوب أكبر من المتاح للدورة حالياً ({Math.Max(0, remaining):N0} ج.م).");
+            var availableAmount = Math.Min(remaining, remainingHeads * cycle.StartPricePerHead);
+            throw new InvalidOperationException($"المبلغ المطلوب أكبر من المتاح للدورة حالياً ({Math.Max(0, availableAmount):N0} ج.م). حدّث الفرص لمعرفة المتاح الآن.");
         }
 
         var fees = await CalculateFeesAsync(dto.Amount, dto.HasAnimalInsurance);

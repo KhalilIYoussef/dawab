@@ -108,6 +108,22 @@
         </section>
     </div>
 
+    <section class="flex flex-col gap-4 rounded-3xl border border-primary-100 bg-gradient-to-l from-white to-primary-50 p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div class="flex items-center gap-3">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-100 text-primary-700">
+                <i data-lucide="key-round" class="h-6 w-6"></i>
+            </span>
+            <div>
+                <h3 class="font-black text-gray-900">أمان الحساب</h3>
+                <p class="mt-1 text-xs text-gray-600">حدّث كلمة المرور لحماية حسابك.</p>
+            </div>
+        </div>
+        <a asp-action="ChangePassword" asp-controller="Account" class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-primary-800">
+            <i data-lucide="lock-keyhole" class="h-4 w-4"></i>
+            تغيير كلمة المرور
+        </a>
+    </section>
+
     <section class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
         <h3 class="font-black text-gray-900 text-lg mb-4">تعديل بيانات الملف الشخصي</h3>
         <form asp-action="UpdateProfileSettings" asp-controller="Account" method="post" enctype="multipart/form-data" class="grid grid-cols-1 gap-4 md:grid-cols-2">

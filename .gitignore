@@ -26,6 +26,7 @@ dist-ssr
 # .NET build outputs and local IDE files
 **/bin/
 **/obj/
+**/TestResults/
 .vs/
 *.csproj.user
 

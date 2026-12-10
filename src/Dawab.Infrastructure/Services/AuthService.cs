@@ -180,6 +180,18 @@ public class AuthService : IAuthService
         };
     }
 
+    public async Task<IReadOnlyList<string>> GetUserKycApprovalIssuesAsync(Guid userId)
+    {
+        var user = await _context.Users
+            .Include(item => item.KycDocument)
+            .Include(item => item.BreederProfile)
+            .FirstOrDefaultAsync(item => item.Id == userId);
+
+        return user == null
+            ? new[] { "المستخدم غير موجود." }
+            : GetUserKycApprovalIssues(user);
+    }
+
     public async Task<bool> VerifyUserKycAsync(Guid userId, bool approve, string? reason = null)
     {
         var user = await _context.Users
@@ -189,25 +201,9 @@ public class AuthService : IAuthService
 
         if (user == null) return false;
 
-        if (approve && user.Role == UserRole.Breeder)
+        if (approve && GetUserKycApprovalIssues(user).Count > 0)
         {
-            var kyc = user.KycDocument;
-            var profile = user.BreederProfile;
-            if (kyc == null
-                || profile == null
-                || !System.Text.RegularExpressions.Regex.IsMatch(kyc.NationalId ?? string.Empty, @"^[0-9]{14}$")
-                || string.IsNullOrWhiteSpace(kyc.IbanDocumentUrl)
-                || string.IsNullOrWhiteSpace(kyc.IdCardFrontUrl)
-                || string.IsNullOrWhiteSpace(kyc.IdCardBackUrl)
-                || string.IsNullOrWhiteSpace(profile.CriminalRecordUrl)
-                || string.IsNullOrWhiteSpace(profile.FarmDocumentsUrl)
-                || string.IsNullOrWhiteSpace(profile.AgriculturalCardUrl)
-                || string.IsNullOrWhiteSpace(profile.ContractUrl)
-                || !profile.PhysicalPapersSent
-                || !profile.PhysicalPapersVerified)
-            {
-                return false;
-            }
+            return false;
         }
 
         user.Status = approve ? UserStatus.Active : UserStatus.Rejected;
@@ -220,6 +216,69 @@ public class AuthService : IAuthService
 
         await _context.SaveChangesAsync();
         return true;
+    }
+
+    private static List<string> GetUserKycApprovalIssues(User user)
+    {
+        if (user.Role != UserRole.Breeder)
+        {
+            return new List<string>();
+        }
+
+        var issues = new List<string>();
+        var kyc = user.KycDocument;
+        var profile = user.BreederProfile;
+
+        if (kyc == null)
+        {
+            issues.Add("بيانات التحقق الرقمي غير مقدمة.");
+        }
+        if (profile == null)
+        {
+            issues.Add("ملف المربي غير موجود.");
+        }
+        if (!System.Text.RegularExpressions.Regex.IsMatch(kyc?.NationalId ?? string.Empty, @"^[0-9]{14}$"))
+        {
+            issues.Add("الرقم القومي يجب أن يتكون من 14 رقمًا.");
+        }
+        if (string.IsNullOrWhiteSpace(kyc?.IbanDocumentUrl))
+        {
+            issues.Add("مستند إثبات رقم IBAN غير مرفق.");
+        }
+        if (string.IsNullOrWhiteSpace(kyc?.IdCardFrontUrl))
+        {
+            issues.Add("صورة الوجه الأمامي للبطاقة غير مرفقة.");
+        }
+        if (string.IsNullOrWhiteSpace(kyc?.IdCardBackUrl))
+        {
+            issues.Add("صورة الوجه الخلفي للبطاقة غير مرفقة.");
+        }
+        if (string.IsNullOrWhiteSpace(profile?.CriminalRecordUrl))
+        {
+            issues.Add("الفيش الجنائي غير مرفق.");
+        }
+        if (string.IsNullOrWhiteSpace(profile?.FarmDocumentsUrl))
+        {
+            issues.Add("مستندات المزرعة غير مرفقة.");
+        }
+        if (string.IsNullOrWhiteSpace(profile?.AgriculturalCardUrl))
+        {
+            issues.Add("بطاقة الحيازة الزراعية غير مرفقة.");
+        }
+        if (string.IsNullOrWhiteSpace(profile?.ContractUrl))
+        {
+            issues.Add("عقد المزرعة غير مرفق.");
+        }
+        if (profile != null && !profile.PhysicalPapersSent)
+        {
+            issues.Add("لم يتم تأكيد إرسال الأوراق الورقية.");
+        }
+        if (profile != null && !profile.PhysicalPapersVerified)
+        {
+            issues.Add("الأوراق الورقية لم تُراجع وتُعتمد بعد.");
+        }
+
+        return issues;
     }
 
     public async Task<bool> VerifyBreederPhysicalPapersAsync(Guid breederId, bool approve)

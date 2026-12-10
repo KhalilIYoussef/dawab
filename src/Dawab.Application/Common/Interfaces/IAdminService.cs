@@ -9,6 +9,7 @@ public interface IAdminService
 {
     Task<AdminDashboardDto> GetDashboardDataAsync();
     Task<AdminUserReviewDto?> GetUserReviewAsync(Guid userId);
+    Task<IReadOnlyList<string>> GetUserKycApprovalIssuesAsync(Guid userId);
     Task<bool> AddAnimalAsync(AnimalDto animal);
     Task<bool> UpdateAnimalAsync(AnimalDto animal);
     Task<bool> SetAnimalActiveAsync(Guid animalId, bool isActive);

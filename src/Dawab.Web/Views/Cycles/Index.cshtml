@@ -32,7 +32,7 @@
                     <img src="@cycle.ImageUrl" alt="@cycle.AnimalType" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                     
                     <div class="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-bold text-primary shadow">
-                        متبقي: @cycle.RemainingFunding.ToString("N0") ج.م
+                        متاح للحجز: @cycle.AvailableInvestmentAmount.ToString("N0") ج.م
                     </div>
 
                     @if (cycle.IsBarnInsured)
@@ -71,7 +71,7 @@
                             تفاصيل وخطة التسمين
                         </a>
 
-                        @if (cycle.Status == CycleStatus.Funding && cycle.RemainingFunding > 0)
+                        @if (cycle.Status == CycleStatus.Funding && cycle.AvailableInvestmentAmount > 0)
                         {
                             @if (Context.Session.GetString("UserRole") == "Investor")
                             {
@@ -90,7 +90,7 @@
                         else
                         {
                             <span class="flex-1 bg-gray-100 text-gray-500 font-bold py-2.5 rounded-xl text-center text-xs border border-gray-200">
-                                اكتمل التمويل
+                                @(cycle.AvailableInvestmentAmount <= 0 && cycle.RemainingFunding > 0 ? "الوحدات محجوزة مؤقتاً" : "اكتمل التمويل")
                             </span>
                         }
                     </div>

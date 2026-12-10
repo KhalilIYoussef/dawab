@@ -20,6 +20,7 @@ public class CycleDto
     public decimal StartPricePerHead { get; set; }
     public decimal FundingGoal { get; set; }
     public decimal CurrentFunding { get; set; }
+    public decimal AvailableInvestmentAmount { get; set; }
     public int FundingProgressPercentage => FundingGoal > 0 ? (int)Math.Min(100, Math.Floor((CurrentFunding / FundingGoal) * 100)) : 0;
     public decimal RemainingFunding => Math.Max(0, FundingGoal - CurrentFunding);
 

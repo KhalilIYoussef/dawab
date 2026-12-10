@@ -31,6 +31,7 @@ public class CyclesController : Controller
     public async Task<IActionResult> Index(string? search)
     {
         var cycles = await _cycleService.GetAllCyclesAsync(CycleStatus.Funding);
+        await SetAvailableInvestmentAmountsAsync(cycles);
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -56,6 +57,11 @@ public class CyclesController : Controller
         }
 
         var logs = await _monitoringService.GetCycleTimelineAsync(id);
+        if (cycle.Status == CycleStatus.Funding)
+        {
+            await SetAvailableInvestmentAmountsAsync(new List<Dawab.Application.DTOs.Cycles.CycleDto> { cycle });
+        }
+
         var canDownloadSaleReceipt = false;
         if (cycle.SaleReceiptAvailable && Guid.TryParse(HttpContext.Session.GetString("UserId"), out var userId))
         {
@@ -68,11 +74,34 @@ public class CyclesController : Controller
                         && investment.Status == Dawab.Domain.Enums.InvestmentStatus.Approved));
         }
 
+        var isAdmin = HttpContext.Session.GetString("UserRole") == UserRole.Admin.ToString();
+        var breederReview = isAdmin && cycle.Status == CycleStatus.Pending
+            ? await _context.Users
+                .Where(user => user.Id == cycle.BreederId)
+                .Select(user => new
+                {
+                    user.Phone,
+                    KycVerified = user.KycDocument != null && user.KycDocument.IsVerified,
+                    FarmName = user.BreederProfile != null ? user.BreederProfile.FarmName : null,
+                    PhysicalPapersVerified = user.BreederProfile != null && user.BreederProfile.PhysicalPapersVerified,
+                    AvailableSpace = user.BreederProfile != null ? user.BreederProfile.AvailableSpace : 0,
+                    SpaceLimit = user.BreederProfile != null ? user.BreederProfile.SpaceLimit : 0
+                })
+                .SingleOrDefaultAsync()
+            : null;
+
         var viewModel = new CycleDetailsViewModel
         {
             Cycle = cycle,
             Logs = logs,
-            CanDownloadSaleReceipt = canDownloadSaleReceipt
+            CanDownloadSaleReceipt = canDownloadSaleReceipt,
+            IsAdmin = isAdmin,
+            BreederKycVerified = breederReview?.KycVerified ?? false,
+            BreederPhysicalPapersVerified = breederReview?.PhysicalPapersVerified ?? false,
+            BreederFarmName = breederReview?.FarmName,
+            BreederPhone = breederReview?.Phone,
+            BreederAvailableSpace = breederReview?.AvailableSpace ?? 0,
+            BreederSpaceLimit = breederReview?.SpaceLimit ?? 0
         };
 
         return View(viewModel);
@@ -185,6 +214,38 @@ public class CyclesController : Controller
 
         var report = await _aiRiskService.AnalyzeCycleRiskAsync(id);
         return PartialView("_RiskAnalysisPartial", report);
+    }
+
+    private async Task SetAvailableInvestmentAmountsAsync(List<Dawab.Application.DTOs.Cycles.CycleDto> cycles)
+    {
+        var cycleIds = cycles.Select(cycle => cycle.Id).ToList();
+        if (cycleIds.Count == 0)
+        {
+            return;
+        }
+
+        var pendingByCycle = await _context.Investments
+            .Where(investment => cycleIds.Contains(investment.CycleId)
+                && investment.Status == Dawab.Domain.Enums.InvestmentStatus.PendingApproval)
+            .GroupBy(investment => investment.CycleId)
+            .Select(group => new
+            {
+                CycleId = group.Key,
+                Amount = group.Sum(investment => investment.Amount),
+                Heads = group.Sum(investment => investment.HeadsCount)
+            })
+            .ToDictionaryAsync(group => group.CycleId);
+
+        foreach (var cycle in cycles)
+        {
+            pendingByCycle.TryGetValue(cycle.Id, out var pending);
+            var availableFunding = Math.Max(0m, cycle.RemainingFunding - (pending?.Amount ?? 0m));
+            var availableHeads = Math.Max(0, cycle.AvailableHeads - (pending?.Heads ?? 0));
+            var availableAmount = Math.Min(availableFunding, availableHeads * cycle.StartPricePerHead);
+            cycle.AvailableInvestmentAmount = cycle.StartPricePerHead > 0
+                ? Math.Floor(availableAmount / cycle.StartPricePerHead) * cycle.StartPricePerHead
+                : 0m;
+        }
     }
 
     private bool CanViewCycle(Dawab.Application.DTOs.Cycles.CycleDto cycle)

@@ -44,10 +44,13 @@ public class InvestmentsController : Controller
             return RedirectToAction("Login", "Auth");
         }
 
+        var availableCycles = await _cycleService.GetAllCyclesAsync(CycleStatus.Funding);
+        await SetAvailableInvestmentAmountsAsync(availableCycles);
+
         var model = new InvestorDashboardViewModel
         {
             AccountStatus = user.Status,
-            AvailableCycles = await _cycleService.GetAllCyclesAsync(CycleStatus.Funding),
+            AvailableCycles = availableCycles.Where(cycle => cycle.AvailableInvestmentAmount > 0).ToList(),
             Investments = await _investmentService.GetInvestorPortfolioAsync(userId)
         };
 
@@ -83,13 +86,17 @@ public class InvestmentsController : Controller
         }
 
         var cycle = await _cycleService.GetCycleByIdAsync(cycleId);
-        if (cycle == null
-            || cycle.Status != CycleStatus.Funding
-            || cycle.RemainingFunding <= 0
-            || cycle.StartPricePerHead <= 0
-            || cycle.AvailableHeads <= 0)
+        if (cycle == null)
         {
             return NotFound();
+        }
+        if (cycle.Status != CycleStatus.Funding)
+        {
+            return PartialView("_InvestmentUnavailablePartial");
+        }
+        if (cycle.RemainingFunding <= 0 || cycle.StartPricePerHead <= 0 || cycle.AvailableHeads <= 0)
+        {
+            return PartialView("_InvestmentUnavailablePartial");
         }
 
         var pendingInvestments = _context.Investments
@@ -102,7 +109,7 @@ public class InvestmentsController : Controller
         var maximumAmount = Math.Floor(availableAmount / cycle.StartPricePerHead) * cycle.StartPricePerHead;
         if (maximumAmount < cycle.StartPricePerHead)
         {
-            return NotFound();
+            return PartialView("_InvestmentUnavailablePartial");
         }
 
         var feeCalc = await _investmentService.CalculateFeesAsync(cycle.StartPricePerHead, true);
@@ -112,6 +119,7 @@ public class InvestmentsController : Controller
             Cycle = cycle,
             Amount = cycle.StartPricePerHead,
             MaximumAmount = maximumAmount,
+            AvailableAmount = maximumAmount,
             HasAnimalInsurance = true,
             PlatformFee = feeCalc.PlatformFee,
             AnimalInsuranceFee = feeCalc.AnimalInsuranceFee,
@@ -166,11 +174,48 @@ public class InvestmentsController : Controller
             await _investmentService.CreateInvestmentAsync(userId, dto);
             TempData["SuccessMessage"] = "تم إرسال طلب الاستثمار بنجاح! سيتم مراجعة إيصال التحويل واعتماده من قبل الإدارة فوراً.";
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex)
         {
             TempData["ErrorMessage"] = ex.Message;
+            if (ex.Message.StartsWith("المبلغ المطلوب أكبر من المتاح", StringComparison.Ordinal)
+                || ex.Message.StartsWith("لم تعد هناك وحدات متاحة", StringComparison.Ordinal))
+            {
+                return RedirectToAction(nameof(Dashboard));
+            }
         }
 
         return RedirectToAction("Portfolio");
+    }
+
+    private async Task SetAvailableInvestmentAmountsAsync(List<Dawab.Application.DTOs.Cycles.CycleDto> cycles)
+    {
+        var cycleIds = cycles.Select(cycle => cycle.Id).ToList();
+        if (cycleIds.Count == 0)
+        {
+            return;
+        }
+
+        var pendingByCycle = await _context.Investments
+            .Where(investment => cycleIds.Contains(investment.CycleId)
+                && investment.Status == InvestmentStatus.PendingApproval)
+            .GroupBy(investment => investment.CycleId)
+            .Select(group => new
+            {
+                CycleId = group.Key,
+                Amount = group.Sum(investment => investment.Amount),
+                Heads = group.Sum(investment => investment.HeadsCount)
+            })
+            .ToDictionaryAsync(group => group.CycleId);
+
+        foreach (var cycle in cycles)
+        {
+            pendingByCycle.TryGetValue(cycle.Id, out var pending);
+            var availableFunding = Math.Max(0m, cycle.RemainingFunding - (pending?.Amount ?? 0m));
+            var availableHeads = Math.Max(0, cycle.AvailableHeads - (pending?.Heads ?? 0));
+            var availableAmount = Math.Min(availableFunding, availableHeads * cycle.StartPricePerHead);
+            cycle.AvailableInvestmentAmount = cycle.StartPricePerHead > 0
+                ? Math.Floor(availableAmount / cycle.StartPricePerHead) * cycle.StartPricePerHead
+                : 0m;
+        }
     }
 }

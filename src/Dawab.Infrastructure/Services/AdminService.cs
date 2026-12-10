@@ -112,6 +112,11 @@ public class AdminService : IAdminService
         };
     }
 
+    public Task<IReadOnlyList<string>> GetUserKycApprovalIssuesAsync(Guid userId)
+    {
+        return _authService.GetUserKycApprovalIssuesAsync(userId);
+    }
+
     public async Task<AdminUserReviewDto?> GetUserReviewAsync(Guid userId)
     {
         return await _context.Users

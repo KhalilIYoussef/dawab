@@ -28,7 +28,7 @@
                 <img src="@Model.Cycle.ImageUrl" alt="@Model.Cycle.AnimalType" class="w-14 h-14 rounded-xl object-cover shrink-0">
                 <div>
                     <h4 class="font-bold text-gray-900 text-sm">@Model.Cycle.AnimalType</h4>
-                    <span class="text-xs text-primary font-bold">المتبقي للتمويل: @Model.Cycle.RemainingFunding.ToString("N0") ج.م</span>
+                    <span class="text-xs text-primary font-bold">المتاح للحجز الآن: @Model.AvailableAmount.ToString("N0") ج.م</span>
                 </div>
             </div>
 

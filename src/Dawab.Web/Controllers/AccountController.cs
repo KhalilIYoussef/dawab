@@ -2,6 +2,7 @@ using Dawab.Application.Common.Interfaces;
 using Dawab.Domain.Entities;
 using Dawab.Domain.Enums;
 using Dawab.Web.Filters;
+using Dawab.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -40,6 +41,53 @@ public class AccountController : Controller
         }
 
         return View(user);
+    }
+
+    [HttpGet]
+    public IActionResult ChangePassword()
+    {
+        return View(new ChangePasswordViewModel());
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+    {
+        if (!Guid.TryParse(HttpContext.Session.GetString("UserId"), out var userId))
+        {
+            return RedirectToAction("Login", "Auth");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var user = await _context.Users.SingleOrDefaultAsync(account => account.Id == userId);
+        if (user == null)
+        {
+            HttpContext.Session.Clear();
+            TempData["ErrorMessage"] = "تعذر العثور على الحساب الحالي. يرجى تسجيل الدخول مرة أخرى.";
+            return RedirectToAction("Login", "Auth");
+        }
+
+        if (!BCrypt.Net.BCrypt.Verify(model.CurrentPassword, user.PasswordHash))
+        {
+            ModelState.AddModelError(nameof(model.CurrentPassword), "كلمة المرور الحالية غير صحيحة.");
+            return View(model);
+        }
+
+        if (BCrypt.Net.BCrypt.Verify(model.NewPassword, user.PasswordHash))
+        {
+            ModelState.AddModelError(nameof(model.NewPassword), "اختر كلمة مرور مختلفة عن الحالية.");
+            return View(model);
+        }
+
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.NewPassword);
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "تم تغيير كلمة المرور بنجاح.";
+        return RedirectToAction(nameof(Profile));
     }
 
     [HttpPost]

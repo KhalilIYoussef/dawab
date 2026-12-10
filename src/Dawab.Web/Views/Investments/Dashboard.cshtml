@@ -72,7 +72,7 @@
                 <article class="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-lg transition-shadow flex flex-col">
                     <div class="relative h-48">
                         <img src="@cycle.ImageUrl" alt="@cycle.AnimalType" class="w-full h-full object-cover" />
-                        <span class="absolute top-3 left-3 bg-white/95 text-primary px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm">متبقي @cycle.RemainingFunding.ToString("N0") ج.م</span>
+                        <span class="absolute top-3 left-3 bg-white/95 text-primary px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm">متاح للحجز @cycle.AvailableInvestmentAmount.ToString("N0") ج.م</span>
                         @if (cycle.IsBarnInsured)
                         {
                             <span class="absolute top-3 right-3 bg-orange-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1">

@@ -37,21 +37,17 @@ public class SupportController : Controller
         }
 
         var conversation = await _context.SupportConversations
-            .Include(item => item.Messages)
+            .Include(item => item.Messages.OrderByDescending(message => message.CreatedAt).Take(100))
             .ThenInclude(message => message.Sender)
             .SingleOrDefaultAsync(item => item.UserId == userId);
 
         if (conversation != null)
         {
-            var unreadMessages = conversation.Messages.Where(message => message.SenderUserId != userId && !message.IsRead).ToList();
-            foreach (var message in unreadMessages)
-            {
-                message.IsRead = true;
-            }
-            if (unreadMessages.Count > 0)
-            {
-                await _context.SaveChangesAsync();
-            }
+            await _context.SupportMessages
+                .Where(message => message.ConversationId == conversation.Id
+                    && message.SenderUserId != userId
+                    && !message.IsRead)
+                .ExecuteUpdateAsync(update => update.SetProperty(message => message.IsRead, true));
         }
 
         return View("Chat", BuildChatViewModel(conversation, user.Name, userId, false));
@@ -65,28 +61,25 @@ public class SupportController : Controller
             return Forbid();
         }
 
-        var conversations = await _context.SupportConversations
-            .Include(conversation => conversation.User)
-            .Include(conversation => conversation.Messages)
+        var model = await _context.SupportConversations
+            .AsNoTracking()
             .OrderByDescending(conversation => conversation.LastMessageAt ?? conversation.CreatedAt)
             .Take(100)
-            .ToListAsync();
-
-        var model = conversations.Select(conversation =>
-        {
-            var latestMessage = conversation.Messages.OrderByDescending(message => message.CreatedAt).FirstOrDefault();
-            return new SupportInboxItemViewModel
+            .Select(conversation => new SupportInboxItemViewModel
             {
                 ConversationId = conversation.Id,
                 UserId = conversation.UserId,
                 UserName = conversation.User.Name,
                 Phone = conversation.User.Phone,
-                LastMessage = latestMessage?.Body,
+                LastMessage = conversation.Messages
+                    .OrderByDescending(message => message.CreatedAt)
+                    .Select(message => message.Body)
+                    .FirstOrDefault(),
                 LastMessageAt = conversation.LastMessageAt ?? conversation.CreatedAt,
                 IsClosed = conversation.IsClosed,
                 UnreadMessagesCount = conversation.Messages.Count(message => message.SenderUserId == conversation.UserId && !message.IsRead)
-            };
-        }).ToList();
+            })
+            .ToListAsync();
 
         ViewBag.UnreadCount = model.Sum(conversation => conversation.UnreadMessagesCount);
         return View("Inbox", model);
@@ -102,7 +95,7 @@ public class SupportController : Controller
 
         var conversation = await _context.SupportConversations
             .Include(item => item.User)
-            .Include(item => item.Messages)
+            .Include(item => item.Messages.OrderByDescending(message => message.CreatedAt).Take(100))
             .ThenInclude(message => message.Sender)
             .SingleOrDefaultAsync(item => item.Id == id);
         if (conversation == null)
@@ -110,11 +103,11 @@ public class SupportController : Controller
             return NotFound();
         }
 
-        foreach (var message in conversation.Messages.Where(message => message.SenderUserId == conversation.UserId && !message.IsRead))
-        {
-            message.IsRead = true;
-        }
-        await _context.SaveChangesAsync();
+        await _context.SupportMessages
+            .Where(message => message.ConversationId == id
+                && message.SenderUserId == conversation.UserId
+                && !message.IsRead)
+            .ExecuteUpdateAsync(update => update.SetProperty(message => message.IsRead, true));
 
         return View("Chat", BuildChatViewModel(conversation, conversation.User.Name, GetCurrentUserId(), true));
     }
@@ -128,39 +121,37 @@ public class SupportController : Controller
             return Unauthorized();
         }
 
-        IQueryable<SupportConversation> query = _context.SupportConversations.Include(item => item.Messages).ThenInclude(message => message.Sender);
+        var conversationQuery = _context.SupportConversations.AsNoTracking();
         if (role == UserRole.Admin)
         {
             if (!conversationId.HasValue)
             {
                 return BadRequest();
             }
-            query = query.Where(item => item.Id == conversationId.Value);
+            conversationQuery = conversationQuery.Where(item => item.Id == conversationId.Value);
         }
         else
         {
-            query = query.Where(item => item.UserId == currentUserId);
+            conversationQuery = conversationQuery.Where(item => item.UserId == currentUserId);
         }
 
-        var conversation = await query.SingleOrDefaultAsync();
+        var conversation = await conversationQuery.Select(item => new { item.Id, item.UserId }).SingleOrDefaultAsync();
         if (conversation == null)
         {
             return role == UserRole.Admin ? NotFound() : Json(new { messages = Array.Empty<object>() });
         }
 
-        var unreadMessages = conversation.Messages
-            .Where(message => message.SenderUserId != currentUserId && !message.IsRead)
-            .ToList();
-        foreach (var message in unreadMessages)
-        {
-            message.IsRead = true;
-        }
-        if (unreadMessages.Count > 0)
-        {
-            await _context.SaveChangesAsync();
-        }
+        await _context.SupportMessages
+            .Where(message => message.ConversationId == conversation.Id
+                && message.SenderUserId != currentUserId
+                && !message.IsRead)
+            .ExecuteUpdateAsync(update => update.SetProperty(message => message.IsRead, true));
 
-        var messages = conversation.Messages
+        var messages = await _context.SupportMessages
+            .AsNoTracking()
+            .Where(message => message.ConversationId == conversation.Id)
+            .OrderByDescending(message => message.CreatedAt)
+            .Take(100)
             .OrderBy(message => message.CreatedAt)
             .Select(message => new
             {
@@ -169,7 +160,8 @@ public class SupportController : Controller
                 message.CreatedAt,
                 SenderName = message.Sender.Name,
                 IsMine = message.SenderUserId == currentUserId
-            });
+            })
+            .ToListAsync();
         return Json(new { messages });
     }
 

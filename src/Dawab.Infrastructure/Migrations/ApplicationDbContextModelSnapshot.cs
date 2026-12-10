@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206122711_AddCycleSaleReceipt";
+    public override string LastMigrationId => "20261207075131_AddCycleFeedInvoice";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -468,6 +468,10 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("CycleId")
                     .HasColumnType("uniqueidentifier");
 
+                b.Property<string>("FeedInvoiceFileUrl")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
                 b.Property<decimal>("GrossProfit")
                     .HasColumnType("decimal(18,2)");
 
@@ -490,9 +494,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("SettlementDate")
                     .HasColumnType("datetime2");
 
-                b.Property<Guid>("SettlerId")
-                    .HasColumnType("uniqueidentifier");
-
                 b.Property<decimal>("TotalInvestorsPayout")
                     .HasColumnType("decimal(18,2)");
 
@@ -507,7 +508,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("CycleId")
                     .IsUnique();
 
-                b.HasIndex("SettlerId");
+                b.HasIndex("SettledBy");
 
                 b.ToTable("CycleSettlements");
             });
@@ -1161,8 +1162,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 b.HasOne("Dawab.Domain.Entities.User", "Settler")
                     .WithMany()
-                    .HasForeignKey("SettlerId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .HasForeignKey("SettledBy")
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.Navigation("Cycle");

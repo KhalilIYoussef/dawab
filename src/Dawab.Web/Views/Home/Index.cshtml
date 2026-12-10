@@ -4,16 +4,16 @@
     var featuredCycle = Model.FeaturedCycles.FirstOrDefault();
 }
 
-<!-- Hero Section with Guaranteed Dark Green Background & Sharp Contrast -->
+<!-- Hero Section with the Dawab brand palette and sharp contrast -->
 <section class="relative isolate overflow-hidden hero-gradient-bg text-white">
     <!-- Ambient Photo Watermark (Darkened and blended) -->
     <div class="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
         <img src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=2000&q=80" 
              alt="مزارع الثروة الحيوانية" 
              class="w-full h-full object-cover opacity-20 mix-blend-luminosity filter brightness-75" />
-        <div class="absolute inset-0 bg-[#041e08]/85"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-[#031706] via-transparent to-[#031706]/70"></div>
-        <div class="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-emerald-500/15 blur-3xl"></div>
+        <div class="absolute inset-0 bg-[#061c2c]/85"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#061c2c] via-transparent to-[#061c2c]/70"></div>
+        <div class="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-cyan-500/15 blur-3xl"></div>
         <div class="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-amber-500/10 blur-3xl"></div>
     </div>
 
@@ -23,8 +23,8 @@
             <!-- Hero Text Content -->
             <div class="lg:col-span-7 text-center lg:text-right space-y-6">
                 <!-- Trust Pill Badge -->
-                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-emerald-200 text-xs sm:text-sm font-bold shadow-sm">
-                    <span class="flex h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-cyan-100 text-xs sm:text-sm font-bold shadow-sm">
+                    <span class="flex h-2.5 w-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
                     <span>المنصة الأولى للاستثمار التشاركي الحيواني في مصر</span>
                     <span class="text-white/40">•</span>
                     <span class="text-amber-300 font-extrabold">متوافق 100% مع الشريعة</span>
@@ -699,7 +699,7 @@
                 <i data-lucide="chevron-down" class="w-5 h-5 text-gray-500 transition-transform duration-300" :class="activeFaq === 1 ? 'rotate-180 text-primary' : ''"></i>
             </button>
             <div x-show="activeFaq === 1" x-collapse class="p-5 pt-0 text-xs sm:text-sm text-gray-700 leading-relaxed border-t border-gray-100">
-                نعم، بنسبة 100%. الاستثمار قائم على عقد "المضاربة والمشاركة المشروعة" في تجارة وإنتاج فعلي (شراء الماشية، تسمينها، وبيعها في السوق). الأرباح مقسمة بنسب معلومة من صافي الربح الفعلي بعد البيع (60% للمستثمرين، 30% للمربي، 10% للمنصة)، ولا توجد أي فائدة ربوية ثابتة أو مضمونة مسبقاً.
+                نعم، بنسبة 100%. الاستثمار قائم على عقد "المضاربة والمشاركة المشروعة" في تجارة وإنتاج فعلي (شراء الماشية، تسمينها، وبيعها في السوق). عند التسوية تُخصم عمولة المنصة 2.5% من صافي الربح، ثم تُخصم حصة المربي 20% من المتبقي، ويقسم المتبقي للمستثمرين حسب نسبة مساهمتهم في رأس المال؛ ولا توجد أي فائدة ربوية ثابتة أو مضمونة مسبقاً.
             </div>
         </div>
 

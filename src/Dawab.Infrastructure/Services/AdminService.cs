@@ -145,7 +145,9 @@ public class AdminService : IAdminService
                 CriminalRecordUrl = user.BreederProfile != null ? user.BreederProfile.CriminalRecordUrl : null,
                 PhysicalPapersSent = user.BreederProfile != null && user.BreederProfile.PhysicalPapersSent,
                 PhysicalPapersVerified = user.BreederProfile != null && user.BreederProfile.PhysicalPapersVerified,
-                PhysicalPapersVerifiedAt = user.BreederProfile != null ? user.BreederProfile.VerifiedAt : null
+                PhysicalPapersVerifiedAt = user.BreederProfile != null ? user.BreederProfile.VerifiedAt : null,
+                SpaceLimit = user.BreederProfile != null ? user.BreederProfile.SpaceLimit : 0,
+                AvailableSpace = user.BreederProfile != null ? user.BreederProfile.AvailableSpace : 0
             })
             .FirstOrDefaultAsync();
     }
@@ -254,14 +256,19 @@ public class AdminService : IAdminService
             return false;
         }
 
-        var usedSpace = breederProfile.SpaceLimit - breederProfile.AvailableSpace;
-        if (spaceLimit < usedSpace)
+        var occupiedSpace = await _context.Cycles
+            .Where(cycle => cycle.BreederId == breederId
+                && cycle.Status != Dawab.Domain.Enums.CycleStatus.Completed
+                && cycle.Status != Dawab.Domain.Enums.CycleStatus.Rejected
+                && cycle.Status != Dawab.Domain.Enums.CycleStatus.Cancelled)
+            .SumAsync(cycle => (int?)cycle.TotalHeads) ?? 0;
+        if (spaceLimit < occupiedSpace)
         {
             return false;
         }
 
         breederProfile.SpaceLimit = spaceLimit;
-        breederProfile.AvailableSpace = spaceLimit - usedSpace;
+        breederProfile.AvailableSpace = spaceLimit - occupiedSpace;
         await _context.SaveChangesAsync();
         return true;
     }

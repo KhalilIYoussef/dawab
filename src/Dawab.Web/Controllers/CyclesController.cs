@@ -121,7 +121,7 @@ public class CyclesController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> DownloadSaleReceipt(Guid cycleId)
+    public async Task<IActionResult> DownloadSettlementDocument(Guid cycleId, string documentType)
     {
         if (!Guid.TryParse(HttpContext.Session.GetString("UserId"), out var userId))
         {
@@ -132,7 +132,7 @@ public class CyclesController : Controller
             .Include(item => item.Cycle)
             .AsNoTracking()
             .SingleOrDefaultAsync(item => item.CycleId == cycleId);
-        if (settlement == null || string.IsNullOrWhiteSpace(settlement.SaleReceiptFileUrl))
+        if (settlement == null)
         {
             return NotFound();
         }
@@ -149,7 +149,18 @@ public class CyclesController : Controller
             return Forbid();
         }
 
-        var file = await _fileStorageService.GetPrivateFileAsync(settlement.SaleReceiptFileUrl);
+        var relativePath = documentType switch
+        {
+            "sale" => settlement.SaleReceiptFileUrl,
+            "feed" => settlement.FeedInvoiceFileUrl,
+            _ => null
+        };
+        if (string.IsNullOrWhiteSpace(relativePath))
+        {
+            return NotFound();
+        }
+
+        var file = await _fileStorageService.GetPrivateFileAsync(relativePath);
         if (file == null)
         {
             return NotFound();
@@ -158,7 +169,8 @@ public class CyclesController : Controller
         Response.Headers["X-Content-Type-Options"] = "nosniff";
         Response.Headers.CacheControl = "private, no-store";
         var extension = Path.GetExtension(file.FileName);
-        return File(file.Content, file.ContentType, $"sale-receipt-{settlement.Cycle.ContractNumber}{extension}");
+        var fileName = documentType == "feed" ? "feed-invoice" : "sale-invoice";
+        return File(file.Content, file.ContentType, $"{fileName}-{settlement.Cycle.ContractNumber}{extension}");
     }
 
     // HTMX Endpoint: Returns AI Risk Analysis

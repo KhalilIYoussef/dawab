@@ -12,5 +12,9 @@ public class CycleSettlementConfiguration : IEntityTypeConfiguration<CycleSettle
             .WithOne(cycle => cycle.Settlement)
             .HasForeignKey<CycleSettlement>(settlement => settlement.CycleId)
             .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(settlement => settlement.Settler)
+            .WithMany()
+            .HasForeignKey(settlement => settlement.SettledBy)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

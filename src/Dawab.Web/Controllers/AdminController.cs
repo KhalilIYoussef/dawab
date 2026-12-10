@@ -327,7 +327,7 @@ public class AdminController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SettleCycle(SettleCycleViewModel model, IFormFile? saleReceipt, string tab = "overview")
+    public async Task<IActionResult> SettleCycle(SettleCycleViewModel model, IFormFile? saleReceipt, IFormFile? feedInvoice, string tab = "overview")
     {
         if (!ModelState.IsValid)
         {
@@ -337,22 +337,39 @@ public class AdminController : Controller
 
         if (saleReceipt == null || saleReceipt.Length == 0)
         {
-            TempData["ErrorMessage"] = "ارفع وصل البيع قبل إغلاق الدورة.";
+            TempData["ErrorMessage"] = "ارفع فاتورة البيع قبل إغلاق الدورة.";
             return RedirectToDashboardTab(tab);
         }
 
         if (saleReceipt.Length > 5 * 1024 * 1024 || !await IsSupportedSaleReceiptAsync(saleReceipt))
         {
-            TempData["ErrorMessage"] = "وصل البيع يجب أن يكون صورة JPG أو PNG أو WebP أو ملف PDF صالحاً، وبحجم لا يتجاوز 5 ميجابايت.";
+            TempData["ErrorMessage"] = "فاتورة البيع يجب أن تكون صورة JPG أو PNG أو WebP أو ملف PDF صالحاً، وبحجم لا يتجاوز 5 ميجابايت.";
+            return RedirectToDashboardTab(tab);
+        }
+
+        if (feedInvoice == null || feedInvoice.Length == 0)
+        {
+            TempData["ErrorMessage"] = "ارفع صورة فاتورة الأعلاف قبل إغلاق الدورة.";
+            return RedirectToDashboardTab(tab);
+        }
+
+        if (feedInvoice.Length > 5 * 1024 * 1024 || !await IsSupportedSaleReceiptAsync(feedInvoice))
+        {
+            TempData["ErrorMessage"] = "فاتورة الأعلاف يجب أن تكون صورة JPG أو PNG أو WebP أو ملف PDF صالحاً، وبحجم لا يتجاوز 5 ميجابايت.";
             return RedirectToDashboardTab(tab);
         }
 
         string? receiptPath = null;
+        string? feedInvoicePath = null;
         try
         {
             await using (var stream = saleReceipt.OpenReadStream())
             {
                 receiptPath = await _fileStorage.SavePrivateFileAsync(stream, saleReceipt.FileName, "sale-receipts");
+            }
+            await using (var stream = feedInvoice.OpenReadStream())
+            {
+                feedInvoicePath = await _fileStorage.SavePrivateFileAsync(stream, feedInvoice.FileName, "feed-invoices");
             }
 
             await _adminService.SettleCycleAsync(GetCurrentAdminId(), new SettleCycleDto
@@ -360,15 +377,20 @@ public class AdminController : Controller
                 CycleId = model.CycleId,
                 FinalSalePrice = model.FinalSalePrice,
                 Notes = model.Notes,
-                SaleReceiptFileUrl = receiptPath
+                SaleReceiptFileUrl = receiptPath,
+                FeedInvoiceFileUrl = feedInvoicePath
             });
-            TempData["SuccessMessage"] = "تم إنهاء الدورة وحفظ وصل البيع وإنشاء مستحقات المستثمرين.";
+            TempData["SuccessMessage"] = "تم إنهاء الدورة وحفظ فاتورة البيع وصورة فاتورة الأعلاف وإنشاء مستحقات المستثمرين.";
         }
         catch (InvalidOperationException exception)
         {
             if (receiptPath != null)
             {
                 await _fileStorage.DeleteFileAsync(receiptPath);
+            }
+            if (feedInvoicePath != null)
+            {
+                await _fileStorage.DeleteFileAsync(feedInvoicePath);
             }
             TempData["ErrorMessage"] = exception.Message;
         }

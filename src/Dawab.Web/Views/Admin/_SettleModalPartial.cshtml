@@ -28,16 +28,16 @@
                     <span class="font-bold text-gray-900">@Model.FundingGoal.ToString("N0") ج.م</span>
                 </div>
                 <div class="flex justify-between text-gray-600">
-                    <span>عمولة المنصة من الربح الإجمالي:</span>
-                    <span class="font-bold text-primary">10%</span>
+                    <span>عمولة المنصة من صافي الربح:</span>
+                    <span class="font-bold text-primary">2.5%</span>
                 </div>
                 <div class="flex justify-between text-gray-600">
-                    <span>حصة المربي من الربح المتبقي بعد العمولة:</span>
-                    <span class="font-bold text-secondary">30%</span>
+                    <span>حصة المربي من صافي الربح بعد خصم عمولة المنصة:</span>
+                    <span class="font-bold text-secondary">20%</span>
                 </div>
                 <div class="flex justify-between text-gray-600">
-                    <span>حصة المستثمرين من الربح المتبقي بعد العمولة وحصة المربي:</span>
-                    <span class="font-bold text-blue-700">70%</span>
+                    <span>حصة المستثمرين من المتبقي بعد المنصة والمربي:</span>
+                    <span class="font-bold text-blue-700">حسب نسبة مساهمة كل مستثمر</span>
                 </div>
             </div>
 
@@ -48,9 +48,15 @@
             </div>
 
             <div class="space-y-1">
-                <label class="block text-xs font-bold text-gray-700">وصل البيع <span class="text-red-600">(مطلوب)</span></label>
+                <label class="block text-xs font-bold text-gray-700">فاتورة البيع <span class="text-red-600">(مطلوبة)</span></label>
                 <input type="file" name="saleReceipt" accept="image/jpeg,image/png,image/webp,application/pdf" required class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-700 file:ml-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:font-bold file:text-primary" />
-                <p class="text-[11px] text-gray-500">ارفع صورة واضحة أو PDF، بحد أقصى 5 ميجابايت.</p>
+                <p class="text-[11px] text-gray-500">ارفع فاتورة أو إيصال بيع واضحًا، بحد أقصى 5 ميجابايت.</p>
+            </div>
+
+            <div class="space-y-1">
+                <label class="block text-xs font-bold text-gray-700">صورة فاتورة الأعلاف <span class="text-red-600">(مطلوبة)</span></label>
+                <input type="file" name="feedInvoice" accept="image/jpeg,image/png,image/webp,application/pdf" required class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-700 file:ml-3 file:rounded-lg file:border-0 file:bg-amber-50 file:px-3 file:py-2 file:font-bold file:text-amber-800" />
+                <p class="text-[11px] text-gray-500">ارفع صورة أو PDF لفاتورة الأعلاف، بحد أقصى 5 ميجابايت.</p>
             </div>
 
             <div class="space-y-1">

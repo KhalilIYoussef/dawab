@@ -9,8 +9,8 @@ namespace Dawab.Infrastructure.Services;
 public class SettlementService : ISettlementService
 {
     private readonly IApplicationDbContext _context;
-    private const decimal PlatformCommissionRate = 0.10m; // 10% of gross profit to platform
-    private const decimal BreederProfitShareRate = 0.30m;  // 30% of profit to breeder
+    private const decimal PlatformCommissionRate = 0.025m; // 2.5% of net profit to platform
+    private const decimal BreederProfitShareRate = 0.20m; // 20% of net profit after platform commission
 
     public SettlementService(IApplicationDbContext context)
     {
@@ -42,7 +42,12 @@ public class SettlementService : ISettlementService
 
         if (string.IsNullOrWhiteSpace(dto.SaleReceiptFileUrl))
         {
-            throw new InvalidOperationException("ارفع وصل البيع قبل إغلاق الدورة.");
+            throw new InvalidOperationException("ارفع فاتورة البيع قبل إغلاق الدورة.");
+        }
+
+        if (string.IsNullOrWhiteSpace(dto.FeedInvoiceFileUrl))
+        {
+            throw new InvalidOperationException("ارفع صورة فاتورة الأعلاف قبل إغلاق الدورة.");
         }
 
         cycle.Status = CycleStatus.Completed;
@@ -76,7 +81,8 @@ public class SettlementService : ISettlementService
             BreederPayout = breederPayout,
             TotalInvestorsPayout = Math.Min(totalRevenue, initialFunding) + totalInvestorsProfit,
             Notes = dto.Notes,
-            SaleReceiptFileUrl = dto.SaleReceiptFileUrl
+            SaleReceiptFileUrl = dto.SaleReceiptFileUrl,
+            FeedInvoiceFileUrl = dto.FeedInvoiceFileUrl
         };
 
         var totalInvested = approvedInvestments.Sum(investment => investment.Amount);

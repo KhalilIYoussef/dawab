@@ -31,4 +31,6 @@ public class AdminUserReviewDto
     public bool PhysicalPapersSent { get; set; }
     public bool PhysicalPapersVerified { get; set; }
     public DateTime? PhysicalPapersVerifiedAt { get; set; }
+    public int SpaceLimit { get; set; }
+    public int AvailableSpace { get; set; }
 }

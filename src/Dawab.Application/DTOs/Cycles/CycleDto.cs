@@ -38,6 +38,7 @@ public class CycleDto
     public decimal? FinalSalePrice { get; set; }
     public decimal? BreederPayout { get; set; }
     public bool SaleReceiptAvailable { get; set; }
+    public bool FeedInvoiceAvailable { get; set; }
 
     public List<FatteningStageDto> Stages { get; set; } = new();
     public List<string> AnimalRegistrationNumbers { get; set; } = new();

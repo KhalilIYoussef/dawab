@@ -329,6 +329,7 @@ public class CycleService : ICycleService
             FinalSalePrice = c.FinalSalePrice,
             BreederPayout = c.Settlement?.BreederPayout,
             SaleReceiptAvailable = !string.IsNullOrWhiteSpace(c.Settlement?.SaleReceiptFileUrl),
+            FeedInvoiceAvailable = !string.IsNullOrWhiteSpace(c.Settlement?.FeedInvoiceFileUrl),
             Stages = c.FatteningStages.OrderBy(s => s.StageOrder).Select(s => new FatteningStageDto
             {
                 StageOrder = s.StageOrder,

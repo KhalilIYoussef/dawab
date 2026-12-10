@@ -16,7 +16,7 @@
     </div>
 
     <section class="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
-        <div class="flex flex-col gap-5 bg-gradient-to-l from-[#064b35] to-emerald-800 p-6 text-white sm:flex-row sm:items-center sm:p-8">
+        <div class="flex flex-col gap-5 bg-gradient-to-l from-[#0b2c42] to-cyan-900 p-6 text-white sm:flex-row sm:items-center sm:p-8">
             <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-white/10 text-2xl font-black">
                 @if (!string.IsNullOrWhiteSpace(Model.ProfilePictureUrl))
                 {
@@ -89,6 +89,23 @@
                         <div class="rounded-2xl bg-slate-50 p-4"><dt class="text-xs font-bold text-slate-400">المحافظة</dt><dd class="mt-1 text-sm font-bold text-slate-800">@(Model.Governorate ?? "غير محددة")</dd></div>
                         <div class="rounded-2xl bg-slate-50 p-4 sm:col-span-2"><dt class="text-xs font-bold text-slate-400">العنوان</dt><dd class="mt-1 text-sm font-bold text-slate-800">@(Model.Address ?? "غير مسجل")</dd></div>
                     </dl>
+                    <div class="mt-4 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
+                        <div class="mb-3 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-sm font-black text-slate-900">الطاقة الاستيعابية للمزرعة</p>
+                                <p class="mt-1 text-xs text-slate-500">متاح حاليًا <strong>@Model.AvailableSpace رأس</strong> من إجمالي <strong>@Model.SpaceLimit رأس</strong></p>
+                            </div>
+                        </div>
+                        <form asp-action="UpdateBreederCapacity" method="post" class="flex flex-col gap-2 sm:flex-row">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="breederId" value="@Model.Id" />
+                            <input type="hidden" name="tab" value="users" />
+                            <label class="sr-only" for="breeder-space-limit-@Model.Id">الطاقة الاستيعابية</label>
+                            <input id="breeder-space-limit-@Model.Id" name="spaceLimit" type="number" min="0" max="100000" value="@Model.SpaceLimit" required class="min-w-0 flex-1 rounded-xl border border-emerald-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100" />
+                            <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800"><i data-lucide="save" class="h-4 w-4"></i>حفظ السعة</button>
+                        </form>
+                    </div>
+
                     <div class="mt-4 flex flex-col gap-4 rounded-2xl border border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <p class="text-sm font-bold text-slate-800">مراجعة أوراق المربي</p>

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Dawab.Mobile.Resources.Styles.Typography">
+
+    <!-- Font Families -->
+    <x:String x:Key="FontRegular">OpenSansRegular</x:String>
+    <x:String x:Key="FontSemibold">OpenSansSemibold</x:String>
+
+    <!-- Type Scale Tokens -->
+    <x:Double x:Key="FontSizeDisplay">32</x:Double>
+    <x:Double x:Key="FontSizeHeadline">24</x:Double>
+    <x:Double x:Key="FontSizeTitleLarge">20</x:Double>
+    <x:Double x:Key="FontSizeTitleMedium">17</x:Double>
+    <x:Double x:Key="FontSizeTitleSmall">15</x:Double>
+    <x:Double x:Key="FontSizeBodyLarge">15</x:Double>
+    <x:Double x:Key="FontSizeBodyMedium">14</x:Double>
+    <x:Double x:Key="FontSizeBodySmall">12.5</x:Double>
+    <x:Double x:Key="FontSizeCaption">11.5</x:Double>
+
+    <!-- Reusable Typography Styles -->
+    <Style x:Key="DisplayTitleStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemibold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeDisplay}" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="LineHeight" Value="1.2" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryTextColor}" />
+    </Style>
+
+    <Style x:Key="HeadlineTextStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemibold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="LineHeight" Value="1.25" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryTextColor}" />
+    </Style>
+
+    <Style x:Key="SectionTitleStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemibold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeTitleLarge}" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryTextColor}" />
+    </Style>
+
+    <Style x:Key="CardTitleStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemibold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeTitleMedium}" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryTextColor}" />
+    </Style>
+
+    <Style x:Key="SubtitleTextStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontRegular}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyMedium}" />
+        <Setter Property="LineHeight" Value="1.4" />
+        <Setter Property="TextColor" Value="{DynamicResource SecondaryTextColor}" />
+    </Style>
+
+    <Style x:Key="BodyTextStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontRegular}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
+        <Setter Property="LineHeight" Value="1.45" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryTextColor}" />
+    </Style>
+
+    <Style x:Key="MutedCaptionStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontRegular}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}" />
+        <Setter Property="TextColor" Value="{DynamicResource MutedTextColor}" />
+    </Style>
+
+    <Style x:Key="FieldLabelStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemibold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodySmall}" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryTextColor}" />
+    </Style>
+
+    <Style x:Key="StatValueStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemibold}" />
+        <Setter Property="FontSize" Value="21" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryTextColor}" />
+    </Style>
+
+    <Style x:Key="HeroHeadlineStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemibold}" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="LineHeight" Value="1.25" />
+        <Setter Property="TextColor" Value="{StaticResource White}" />
+    </Style>
+
+    <Style x:Key="HeroSubtitleStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontRegular}" />
+        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="LineHeight" Value="1.45" />
+        <Setter Property="TextColor" Value="{StaticResource BrandTeal100}" />
+    </Style>
+
+    <Style x:Key="BadgeLabelStyle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemibold}" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+    </Style>
+
+</ResourceDictionary>

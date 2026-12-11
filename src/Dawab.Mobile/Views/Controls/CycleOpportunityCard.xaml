@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<?xaml-comp compile="true" ?>
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:m="clr-namespace:UraniumUI.Icons.MaterialSymbols;assembly=UraniumUI.Icons.MaterialSymbols"
+    xmlns:models="clr-namespace:Dawab.Mobile.Models"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    x:Class="Dawab.Mobile.Views.Controls.CycleOpportunityCard"
+    x:Name="Root"
+    x:DataType="models:CyclePreviewItem">
+
+    <Border Style="{StaticResource ElevatedCardStyle}">
+        <Border.Behaviors>
+            <toolkit:TouchBehavior
+                PressedScale="0.985"
+                PressedOpacity="0.9"
+                PressedAnimationDuration="110"
+                DefaultAnimationDuration="140"
+                Command="{Binding TapCommand, Source={x:Reference Root}}"
+                CommandParameter="{Binding .}" />
+        </Border.Behaviors>
+
+        <VerticalStackLayout Spacing="14">
+            <!-- Header Row: Animal Title & Expected Yield Pill -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding AnimalType}"
+                           Style="{StaticResource CardTitleStyle}"
+                           LineBreakMode="TailTruncation" />
+
+                    <HorizontalStackLayout Spacing="6">
+                        <Image WidthRequest="15" HeightRequest="15" VerticalOptions="Center">
+                            <Image.Source>
+                                <FontImageSource FontFamily="MaterialRounded"
+                                                 Glyph="{x:Static m:MaterialRounded.Agriculture}"
+                                                 Color="{DynamicResource AccentTealColor}"
+                                                 Size="15" />
+                            </Image.Source>
+                        </Image>
+                        <Label Text="{Binding BreederName}"
+                               Style="{StaticResource MutedCaptionStyle}"
+                               FontAttributes="Bold"
+                               VerticalTextAlignment="Center" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+
+                <Border Grid.Column="1"
+                        BackgroundColor="{DynamicResource StatusWarningBgColor}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="10,6"
+                        VerticalOptions="Start">
+                    <Label Text="{Binding ExpectedReturnRange, StringFormat='عائد {0}'}"
+                           Style="{StaticResource BadgeLabelStyle}"
+                           TextColor="{DynamicResource StatusWarningTextColor}" />
+                </Border>
+            </Grid>
+
+            <!-- Location, Rating & Insurance Badges -->
+            <FlexLayout Wrap="Wrap" AlignItems="Center" JustifyContent="Start">
+                <Border Style="{StaticResource PillBadgeStyle}" Margin="0,0,6,6">
+                    <HorizontalStackLayout Spacing="4">
+                        <Image WidthRequest="14" HeightRequest="14" VerticalOptions="Center">
+                            <Image.Source>
+                                <FontImageSource FontFamily="MaterialRounded"
+                                                 Glyph="{x:Static m:MaterialRounded.Home_pin}"
+                                                 Color="{DynamicResource StatusInfoTextColor}"
+                                                 Size="14" />
+                            </Image.Source>
+                        </Image>
+                        <Label Text="{Binding Governorate}"
+                               Style="{StaticResource BadgeLabelStyle}"
+                               TextColor="{DynamicResource StatusInfoTextColor}" />
+                    </HorizontalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource PillBadgeStyle}"
+                        BackgroundColor="{DynamicResource StatusSuccessBgColor}"
+                        IsVisible="{Binding IsBarnInsured}"
+                        Margin="0,0,6,6">
+                    <HorizontalStackLayout Spacing="4">
+                        <Image WidthRequest="14" HeightRequest="14" VerticalOptions="Center">
+                            <Image.Source>
+                                <FontImageSource FontFamily="MaterialRounded"
+                                                 Glyph="{x:Static m:MaterialRounded.Shield}"
+                                                 Color="{DynamicResource StatusSuccessTextColor}"
+                                                 Size="14" />
+                            </Image.Source>
+                        </Image>
+                        <Label Text="تأمين شامل"
+                               Style="{StaticResource BadgeLabelStyle}"
+                               TextColor="{DynamicResource StatusSuccessTextColor}" />
+                    </HorizontalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource PillBadgeStyle}"
+                        BackgroundColor="{DynamicResource SubtleSurfaceColor}"
+                        Margin="0,0,0,6">
+                    <HorizontalStackLayout Spacing="4">
+                        <Image WidthRequest="14" HeightRequest="14" VerticalOptions="Center">
+                            <Image.Source>
+                                <FontImageSource FontFamily="MaterialRounded"
+                                                 Glyph="{x:Static m:MaterialRounded.Star}"
+                                                 Color="{StaticResource BrandGold500}"
+                                                 Size="14" />
+                            </Image.Source>
+                        </Image>
+                        <Label Text="{Binding BreederRating, StringFormat='{0:0.0}'}"
+                               Style="{StaticResource BadgeLabelStyle}"
+                               TextColor="{DynamicResource PrimaryTextColor}" />
+                    </HorizontalStackLayout>
+                </Border>
+            </FlexLayout>
+
+            <!-- Funding Progress -->
+            <VerticalStackLayout Spacing="6">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="{Binding FundingPercentage, StringFormat='نسبة التمويل {0}%'}"
+                           Style="{StaticResource FieldLabelStyle}"
+                           TextColor="{DynamicResource AccentEmeraldColor}" />
+                    <Label Grid.Column="1"
+                           Text="{Binding HeadsAvailabilityFormatted}"
+                           Style="{StaticResource MutedCaptionStyle}" />
+                </Grid>
+
+                <ProgressBar Progress="{Binding FundingProgressRatio}"
+                             HeightRequest="8" />
+            </VerticalStackLayout>
+
+            <BoxView Style="{StaticResource DividerStyle}" />
+
+            <!-- Bottom Stats Row -->
+            <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="سعر الرأس" Style="{StaticResource MutedCaptionStyle}" />
+                    <Label Text="{Binding PricePerHeadFormatted}"
+                           FontFamily="{StaticResource FontSemibold}"
+                           FontAttributes="Bold"
+                           FontSize="14.5"
+                           TextColor="{DynamicResource PrimaryTextColor}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                    <Label Text="المدة المتوقعة" Style="{StaticResource MutedCaptionStyle}" />
+                    <Label Text="{Binding DurationFormatted}"
+                           FontFamily="{StaticResource FontSemibold}"
+                           FontAttributes="Bold"
+                           FontSize="14.5"
+                           TextColor="{DynamicResource PrimaryTextColor}" />
+                </VerticalStackLayout>
+
+                <Border Grid.Column="2"
+                        BackgroundColor="{DynamicResource StatusInfoBgColor}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="12,8"
+                        VerticalOptions="Center">
+                    <HorizontalStackLayout Spacing="4">
+                        <Label Text="التفاصيل"
+                               FontFamily="{StaticResource FontSemibold}"
+                               FontAttributes="Bold"
+                               FontSize="12.5"
+                               TextColor="{DynamicResource StatusInfoTextColor}"
+                               VerticalTextAlignment="Center" />
+                        <Image WidthRequest="16" HeightRequest="16" VerticalOptions="Center">
+                            <Image.Source>
+                                <FontImageSource FontFamily="MaterialRounded"
+                                                 Glyph="{x:Static m:MaterialRounded.Arrow_back}"
+                                                 Color="{DynamicResource StatusInfoTextColor}"
+                                                 Size="16" />
+                            </Image.Source>
+                        </Image>
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<?xaml-comp compile="true" ?>
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:m="clr-namespace:UraniumUI.Icons.MaterialSymbols;assembly=UraniumUI.Icons.MaterialSymbols"
+    xmlns:popups="clr-namespace:Dawab.Mobile.ViewModels.Popups"
+    x:Class="Dawab.Mobile.Views.Popups.CycleDetailsPopup"
+    x:DataType="popups:CycleDetailsPopupViewModel"
+    FlowDirection="RightToLeft"
+    WidthRequest="350"
+    MaximumWidthRequest="440">
+
+    <Border Style="{StaticResource PopupCardStyle}">
+        <VerticalStackLayout Spacing="16">
+            <!-- Header -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <VerticalStackLayout Spacing="4">
+                    <Border Style="{StaticResource PillBadgeStyle}" HorizontalOptions="Start">
+                        <Label Text="{Binding Cycle.ContractNumber, StringFormat='عقد رقم {0}'}"
+                               Style="{StaticResource BadgeLabelStyle}"
+                               TextColor="{DynamicResource StatusInfoTextColor}" />
+                    </Border>
+                    <Label Text="{Binding Cycle.AnimalType}"
+                           Style="{StaticResource SectionTitleStyle}" />
+                </VerticalStackLayout>
+
+                <Border Grid.Column="1"
+                        WidthRequest="38"
+                        HeightRequest="38"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 12"
+                        BackgroundColor="{DynamicResource SubtleSurfaceColor}"
+                        VerticalOptions="Start">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CloseCommand}" />
+                    </Border.GestureRecognizers>
+                    <Image WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Image.Source>
+                            <FontImageSource FontFamily="MaterialRounded"
+                                             Glyph="{x:Static m:MaterialRounded.Close}"
+                                             Color="{DynamicResource SecondaryTextColor}"
+                                             Size="18" />
+                        </Image.Source>
+                    </Image>
+                </Border>
+            </Grid>
+
+            <Label Text="{Binding Cycle.Summary}"
+                   Style="{StaticResource SubtitleTextStyle}" />
+
+            <!-- Key Details Grid -->
+            <Border Style="{StaticResource SubtleCardStyle}">
+                <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,*" RowSpacing="12" ColumnSpacing="12">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="المربي" Style="{StaticResource MutedCaptionStyle}" />
+                        <Label Text="{Binding Cycle.BreederName}" Style="{StaticResource FieldLabelStyle}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="2">
+                        <Label Text="المحافظة" Style="{StaticResource MutedCaptionStyle}" />
+                        <Label Text="{Binding Cycle.Governorate}" Style="{StaticResource FieldLabelStyle}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Row="1" Spacing="2">
+                        <Label Text="الوزن المستهدف" Style="{StaticResource MutedCaptionStyle}" />
+                        <Label Text="{Binding Cycle.WeightRangeFormatted}" Style="{StaticResource FieldLabelStyle}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="2">
+                        <Label Text="العائد المتوقع" Style="{StaticResource MutedCaptionStyle}" />
+                        <Label Text="{Binding Cycle.ExpectedReturnRange}"
+                               Style="{StaticResource FieldLabelStyle}"
+                               TextColor="{DynamicResource AccentGoldColor}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Row="2" Spacing="2">
+                        <Label Text="سعر الرأس" Style="{StaticResource MutedCaptionStyle}" />
+                        <Label Text="{Binding Cycle.PricePerHeadFormatted}" Style="{StaticResource FieldLabelStyle}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Row="2" Grid.Column="1" Spacing="2">
+                        <Label Text="المتبقي للتمويل" Style="{StaticResource MutedCaptionStyle}" />
+                        <Label Text="{Binding Cycle.RemainingFundingFormatted}"
+                               Style="{StaticResource FieldLabelStyle}"
+                               TextColor="{DynamicResource AccentEmeraldColor}" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Progress -->
+            <VerticalStackLayout Spacing="6">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="اكتمال التمويل" Style="{StaticResource FieldLabelStyle}" />
+                    <Label Grid.Column="1"
+                           Text="{Binding Cycle.FundingPercentage, StringFormat='{0}%'}"
+                           Style="{StaticResource FieldLabelStyle}"
+                           TextColor="{DynamicResource AccentEmeraldColor}" />
+                </Grid>
+                <ProgressBar Progress="{Binding Cycle.FundingProgressRatio}" HeightRequest="8" />
+            </VerticalStackLayout>
+
+            <Button Text="إغلاق"
+                    Command="{Binding CloseCommand}"
+                    Style="{StaticResource PrimaryButtonStyle}" />
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

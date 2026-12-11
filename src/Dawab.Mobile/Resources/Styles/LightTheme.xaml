@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Dawab.Mobile.Resources.Styles.LightTheme">
+
+    <!-- Light Theme Semantic Tokens -->
+    <Color x:Key="PageBackgroundColor">#F7F5EF</Color>
+    <Color x:Key="CardBackgroundColor">#FFFFFF</Color>
+    <Color x:Key="ElevatedCardBackgroundColor">#FFFFFF</Color>
+    <Color x:Key="SubtleSurfaceColor">#EAF2F4</Color>
+    <Color x:Key="CardBorderColor">#DCE8E4</Color>
+    <Color x:Key="DividerColor">#E5EFF2</Color>
+
+    <Color x:Key="PrimaryTextColor">#082B43</Color>
+    <Color x:Key="SecondaryTextColor">#4A626D</Color>
+    <Color x:Key="MutedTextColor">#6E848D</Color>
+
+    <Color x:Key="AccentTealColor">#126B82</Color>
+    <Color x:Key="AccentEmeraldColor">#087E70</Color>
+    <Color x:Key="AccentGoldColor">#D28A1C</Color>
+
+    <Color x:Key="NavBarBackgroundColor">#FFFFFF</Color>
+    <Color x:Key="NavBarForegroundColor">#082B43</Color>
+    <Color x:Key="TabBarBackgroundColor">#FFFFFF</Color>
+    <Color x:Key="TabBarSelectedColor">#126B82</Color>
+    <Color x:Key="TabBarUnselectedColor">#6E848D</Color>
+
+    <Color x:Key="InputBackgroundColor">#FFFFFF</Color>
+    <Color x:Key="InputBorderColor">#C7D8DD</Color>
+
+    <Color x:Key="ChipBackgroundColor">#E8F1F4</Color>
+    <Color x:Key="ChipSelectedBackgroundColor">#126B82</Color>
+    <Color x:Key="ChipSelectedTextColor">#FFFFFF</Color>
+
+    <Color x:Key="StatusSuccessBgColor">#EFFAF4</Color>
+    <Color x:Key="StatusSuccessTextColor">#256E49</Color>
+    <Color x:Key="StatusWarningBgColor">#FFF9E9</Color>
+    <Color x:Key="StatusWarningTextColor">#A96718</Color>
+    <Color x:Key="StatusErrorBgColor">#FEF3F2</Color>
+    <Color x:Key="StatusErrorTextColor">#B42318</Color>
+    <Color x:Key="StatusInfoBgColor">#ECFAFD</Color>
+    <Color x:Key="StatusInfoTextColor">#126B82</Color>
+
+    <Color x:Key="ProgressTrackColor">#DCE8E4</Color>
+    <Color x:Key="PopupBackdropColor">#80061C2C</Color>
+
+</ResourceDictionary>

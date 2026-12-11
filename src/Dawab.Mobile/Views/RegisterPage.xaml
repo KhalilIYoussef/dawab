@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<?xaml-comp compile="true" ?>
+<ContentPage
+    x:Class="Dawab.Mobile.Views.RegisterPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:behaviors="clr-namespace:Dawab.Mobile.Behaviors"
+    xmlns:controls="clr-namespace:Dawab.Mobile.Views.Controls"
+    xmlns:m="clr-namespace:UraniumUI.Icons.MaterialSymbols;assembly=UraniumUI.Icons.MaterialSymbols"
+    xmlns:material="http://schemas.enisn-projects.io/dotnet/maui/uraniumui/material"
+    xmlns:viewModels="clr-namespace:Dawab.Mobile.ViewModels"
+    x:DataType="viewModels:RegisterViewModel"
+    FlowDirection="RightToLeft"
+    Shell.TabBarIsVisible="False"
+    Title="إنشاء حساب جديد">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}"
+                             Spacing="18"
+                             Style="{StaticResource ResponsiveColumnStyle}"
+                             HorizontalOptions="Center">
+
+            <controls:BrandHeroBanner
+                Title="انضم إلى منظومة دَوَابّ"
+                Subtitle="اختر دورك كمستثمر أو مربي وأنشئ حسابك الموثق في خطوات بسيطة."
+                BadgeText="حسابات معتمدة للمستثمرين والمربين"
+                ThemeToggleCommand="{Binding ToggleThemeCommand}"
+                ThemeIconGlyph="{Binding ThemeIconGlyph}">
+                <controls:BrandHeroBanner.Behaviors>
+                    <behaviors:EntranceAnimationBehavior DelayMs="0" />
+                </controls:BrandHeroBanner.Behaviors>
+            </controls:BrandHeroBanner>
+
+            <Border Style="{StaticResource ElevatedCardStyle}">
+                <Border.Behaviors>
+                    <behaviors:EntranceAnimationBehavior DelayMs="90" />
+                </Border.Behaviors>
+
+                <VerticalStackLayout Spacing="14">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="بيانات الحساب" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="أكمل البيانات المطلوبة لتفعيل عضويتك"
+                               Style="{StaticResource SubtitleTextStyle}" />
+                    </VerticalStackLayout>
+
+                    <material:PickerField Title="نوع الحساب"
+                                          ItemsSource="{Binding Roles}"
+                                          SelectedItem="{Binding SelectedRole}">
+                        <material:PickerField.Icon>
+                            <FontImageSource FontFamily="MaterialRounded"
+                                             Glyph="{x:Static m:MaterialRounded.Account_circle}"
+                                             Color="{DynamicResource AccentTealColor}"
+                                             Size="20" />
+                        </material:PickerField.Icon>
+                    </material:PickerField>
+
+                    <material:TextField Title="الاسم بالكامل"
+                                        Text="{Binding Name}"
+                                        MaxLength="100"
+                                        AllowClear="True">
+                        <material:TextField.Icon>
+                            <FontImageSource FontFamily="MaterialRounded"
+                                             Glyph="{x:Static m:MaterialRounded.Person}"
+                                             Color="{DynamicResource AccentTealColor}"
+                                             Size="20" />
+                        </material:TextField.Icon>
+                    </material:TextField>
+
+                    <material:TextField Title="رقم الهاتف المصري"
+                                        Text="{Binding Phone}"
+                                        Keyboard="Telephone"
+                                        MaxLength="11"
+                                        AllowClear="True">
+                        <material:TextField.Icon>
+                            <FontImageSource FontFamily="MaterialRounded"
+                                             Glyph="{x:Static m:MaterialRounded.Call}"
+                                             Color="{DynamicResource AccentTealColor}"
+                                             Size="20" />
+                        </material:TextField.Icon>
+                    </material:TextField>
+
+                    <material:TextField Title="البريد الإلكتروني (اختياري)"
+                                        Text="{Binding Email}"
+                                        Keyboard="Email"
+                                        AllowClear="True">
+                        <material:TextField.Icon>
+                            <FontImageSource FontFamily="MaterialRounded"
+                                             Glyph="{x:Static m:MaterialRounded.Mail}"
+                                             Color="{DynamicResource AccentTealColor}"
+                                             Size="20" />
+                        </material:TextField.Icon>
+                    </material:TextField>
+
+                    <material:TextField Title="كلمة المرور"
+                                        Text="{Binding Password}"
+                                        IsPassword="True">
+                        <material:TextField.Icon>
+                            <FontImageSource FontFamily="MaterialRounded"
+                                             Glyph="{x:Static m:MaterialRounded.Lock}"
+                                             Color="{DynamicResource AccentTealColor}"
+                                             Size="20" />
+                        </material:TextField.Icon>
+                    </material:TextField>
+
+                    <material:TextField Title="تأكيد كلمة المرور"
+                                        Text="{Binding ConfirmPassword}"
+                                        IsPassword="True">
+                        <material:TextField.Icon>
+                            <FontImageSource FontFamily="MaterialRounded"
+                                             Glyph="{x:Static m:MaterialRounded.Lock}"
+                                             Color="{DynamicResource AccentTealColor}"
+                                             Size="20" />
+                        </material:TextField.Icon>
+                    </material:TextField>
+
+                    <!-- Breeder-specific fields -->
+                    <Border Style="{StaticResource SubtleCardStyle}"
+                            IsVisible="{Binding IsBreeder}">
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="بيانات المزرعة (للمربي)"
+                                   Style="{StaticResource FieldLabelStyle}"
+                                   TextColor="{DynamicResource AccentEmeraldColor}" />
+
+                            <material:TextField Title="اسم المزرعة"
+                                                Text="{Binding FarmName}"
+                                                MaxLength="120"
+                                                AllowClear="True">
+                                <material:TextField.Icon>
+                                    <FontImageSource FontFamily="MaterialRounded"
+                                                     Glyph="{x:Static m:MaterialRounded.Agriculture}"
+                                                     Color="{DynamicResource AccentEmeraldColor}"
+                                                     Size="20" />
+                                </material:TextField.Icon>
+                            </material:TextField>
+
+                            <material:TextField Title="المحافظة"
+                                                Text="{Binding Governorate}"
+                                                MaxLength="50"
+                                                AllowClear="True">
+                                <material:TextField.Icon>
+                                    <FontImageSource FontFamily="MaterialRounded"
+                                                     Glyph="{x:Static m:MaterialRounded.Home_pin}"
+                                                     Color="{DynamicResource AccentEmeraldColor}"
+                                                     Size="20" />
+                                </material:TextField.Icon>
+                            </material:TextField>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Error Banner -->
+                    <Border Style="{StaticResource ErrorBannerStyle}"
+                            IsVisible="{Binding ErrorMessage, Converter={StaticResource IsStringNotNullOrEmptyConverter}}">
+                        <HorizontalStackLayout Spacing="8">
+                            <Image WidthRequest="18" HeightRequest="18" VerticalOptions="Center">
+                                <Image.Source>
+                                    <FontImageSource FontFamily="MaterialRounded"
+                                                     Glyph="{x:Static m:MaterialRounded.Error}"
+                                                     Color="{DynamicResource StatusErrorTextColor}"
+                                                     Size="18" />
+                                </Image.Source>
+                            </Image>
+                            <Label Text="{Binding ErrorMessage}"
+                                   FontSize="13"
+                                   TextColor="{DynamicResource StatusErrorTextColor}"
+                                   VerticalTextAlignment="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+
+                    <Button Text="إنشاء الحساب"
+                            Command="{Binding RegisterCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}" />
+
+                    <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                       IsVisible="{Binding IsBusy}"
+                                       HorizontalOptions="Center" />
+
+                    <Button Text="لديك حساب بالفعل؟ تسجيل الدخول"
+                            Command="{Binding ReturnToLoginCommand}"
+                            Style="{StaticResource GhostTextButtonStyle}" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

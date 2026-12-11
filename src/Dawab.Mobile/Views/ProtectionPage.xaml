@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<?xaml-comp compile="true" ?>
+<ContentPage
+    x:Class="Dawab.Mobile.Views.ProtectionPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:behaviors="clr-namespace:Dawab.Mobile.Behaviors"
+    xmlns:m="clr-namespace:UraniumUI.Icons.MaterialSymbols;assembly=UraniumUI.Icons.MaterialSymbols"
+    xmlns:material="http://schemas.enisn-projects.io/dotnet/maui/uraniumui/material"
+    xmlns:models="clr-namespace:Dawab.Mobile.Models"
+    xmlns:viewModels="clr-namespace:Dawab.Mobile.ViewModels"
+    x:DataType="viewModels:ProtectionViewModel"
+    FlowDirection="RightToLeft"
+    Shell.NavBarIsVisible="False"
+    Title="الحماية والحاسبة">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}"
+                             Spacing="18"
+                             Style="{StaticResource ResponsiveColumnStyle}"
+                             HorizontalOptions="Center">
+
+            <VerticalStackLayout Spacing="4">
+                <VerticalStackLayout.Behaviors>
+                    <behaviors:EntranceAnimationBehavior DelayMs="0" />
+                </VerticalStackLayout.Behaviors>
+                <Label Text="الأمان وحاسبة العوائد" Style="{StaticResource HeadlineTextStyle}" />
+                <Label Text="احسب عائدك التقديري وتعرّف على منظومة التأمين المزدوج والضوابط الشرعية"
+                       Style="{StaticResource SubtitleTextStyle}" />
+            </VerticalStackLayout>
+
+            <!-- Profit Estimator Card -->
+            <Border Style="{StaticResource HeroCardStyle}">
+                <Border.Behaviors>
+                    <behaviors:EntranceAnimationBehavior DelayMs="70" />
+                </Border.Behaviors>
+
+                <VerticalStackLayout Spacing="16">
+                    <HorizontalStackLayout Spacing="10">
+                        <Border WidthRequest="40"
+                                HeightRequest="40"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 12"
+                                BackgroundColor="#24FFFFFF">
+                            <Image WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Image.Source>
+                                    <FontImageSource FontFamily="MaterialRounded"
+                                                     Glyph="{x:Static m:MaterialRounded.Calculate}"
+                                                     Color="{StaticResource BrandGold300}"
+                                                     Size="22" />
+                                </Image.Source>
+                            </Image>
+                        </Border>
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Text="حاسبة الأرباح التقديرية"
+                                   FontFamily="{StaticResource FontSemibold}"
+                                   FontAttributes="Bold"
+                                   FontSize="17"
+                                   TextColor="{StaticResource White}" />
+                            <Label Text="مؤشر استرشادي بناءً على متوسط دورات دواب"
+                                   FontSize="11.5"
+                                   TextColor="{StaticResource BrandTeal100}" />
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+
+                    <Border BackgroundColor="{DynamicResource CardBackgroundColor}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="14">
+                        <VerticalStackLayout Spacing="12">
+                            <material:TextField Title="مبلغ الاستثمار المقترح (ج.م)"
+                                                Text="{Binding CapitalText}"
+                                                Keyboard="Numeric"
+                                                MaxLength="9"
+                                                AllowClear="True">
+                                <material:TextField.Icon>
+                                    <FontImageSource FontFamily="MaterialRounded"
+                                                     Glyph="{x:Static m:MaterialRounded.Payments}"
+                                                     Color="{DynamicResource AccentTealColor}"
+                                                     Size="20" />
+                                </material:TextField.Icon>
+                            </material:TextField>
+
+                            <material:PickerField Title="مدة الدورة (بالأيام)"
+                                                  ItemsSource="{Binding DurationOptions}"
+                                                  SelectedItem="{Binding SelectedDurationDays}">
+                                <material:PickerField.Icon>
+                                    <FontImageSource FontFamily="MaterialRounded"
+                                                     Glyph="{x:Static m:MaterialRounded.Schedule}"
+                                                     Color="{DynamicResource AccentTealColor}"
+                                                     Size="20" />
+                                </material:PickerField.Icon>
+                            </material:PickerField>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Result Strip -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Border BackgroundColor="#1AFFFFFF"
+                                Stroke="#33FFFFFF"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 16"
+                                Padding="14">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="صافي الربح التقديري"
+                                       FontSize="11.5"
+                                       TextColor="{StaticResource BrandTeal100}" />
+                                <Label Text="{Binding EstimatedProfitFormatted}"
+                                       FontFamily="{StaticResource FontSemibold}"
+                                       FontAttributes="Bold"
+                                       FontSize="18"
+                                       TextColor="{StaticResource BrandGold300}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border Grid.Column="1"
+                                BackgroundColor="#1AFFFFFF"
+                                Stroke="#33FFFFFF"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 16"
+                                Padding="14">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="إجمالي العائد المتوقع"
+                                       FontSize="11.5"
+                                       TextColor="{StaticResource BrandTeal100}" />
+                                <Label Text="{Binding EstimatedTotalFormatted}"
+                                       FontFamily="{StaticResource FontSemibold}"
+                                       FontAttributes="Bold"
+                                       FontSize="18"
+                                       TextColor="{StaticResource White}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Protection Pillars -->
+            <Label Text="ركائز الحماية في دَوَابّ"
+                   Style="{StaticResource SectionTitleStyle}"
+                   Margin="0,4,0,0" />
+
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Pillars}" Spacing="12">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:ProtectionPillarItem">
+                        <Border Style="{StaticResource ElevatedCardStyle}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                <Border Style="{StaticResource IconBadgeStyle}"
+                                        BackgroundColor="{DynamicResource StatusSuccessBgColor}"
+                                        VerticalOptions="Start">
+                                    <Image WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" VerticalOptions="Center">
+                                        <Image.Source>
+                                            <FontImageSource FontFamily="MaterialRounded"
+                                                             Glyph="{Binding IconGlyph}"
+                                                             Color="{DynamicResource StatusSuccessTextColor}"
+                                                             Size="22" />
+                                        </Image.Source>
+                                    </Image>
+                                </Border>
+
+                                <VerticalStackLayout Grid.Column="1" Spacing="6">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <Label Text="{Binding Title}" Style="{StaticResource CardTitleStyle}" />
+                                        <Border Grid.Column="1"
+                                                Style="{StaticResource PillBadgeStyle}"
+                                                BackgroundColor="{DynamicResource StatusSuccessBgColor}">
+                                            <Label Text="{Binding Badge}"
+                                                   Style="{StaticResource BadgeLabelStyle}"
+                                                   TextColor="{DynamicResource StatusSuccessTextColor}" />
+                                        </Border>
+                                    </Grid>
+                                    <Label Text="{Binding Description}" Style="{StaticResource SubtitleTextStyle}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

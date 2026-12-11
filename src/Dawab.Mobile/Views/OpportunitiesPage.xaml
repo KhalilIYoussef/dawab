@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<?xaml-comp compile="true" ?>
+<ContentPage
+    x:Class="Dawab.Mobile.Views.OpportunitiesPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:behaviors="clr-namespace:Dawab.Mobile.Behaviors"
+    xmlns:controls="clr-namespace:Dawab.Mobile.Views.Controls"
+    xmlns:m="clr-namespace:UraniumUI.Icons.MaterialSymbols;assembly=UraniumUI.Icons.MaterialSymbols"
+    xmlns:material="http://schemas.enisn-projects.io/dotnet/maui/uraniumui/material"
+    xmlns:models="clr-namespace:Dawab.Mobile.Models"
+    xmlns:viewModels="clr-namespace:Dawab.Mobile.ViewModels"
+    x:DataType="viewModels:OpportunitiesViewModel"
+    FlowDirection="RightToLeft"
+    Shell.NavBarIsVisible="False"
+    Title="فرص الاستثمار">
+
+    <Grid RowDefinitions="Auto,*" Padding="0" HorizontalOptions="Center" MaximumWidthRequest="580">
+        <!-- Fixed Search & Filter Header -->
+        <VerticalStackLayout Padding="20,18,20,12" Spacing="14">
+            <VerticalStackLayout.Behaviors>
+                <behaviors:EntranceAnimationBehavior DelayMs="0" />
+            </VerticalStackLayout.Behaviors>
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="فرص الاستثمار المتاحة" Style="{StaticResource HeadlineTextStyle}" />
+                    <Label Text="اختر دورة التسمين المناسبة واضغط لعرض التفاصيل الكاملة"
+                           Style="{StaticResource MutedCaptionStyle}" />
+                </VerticalStackLayout>
+
+                <Border Grid.Column="1"
+                        Style="{StaticResource IconBadgeStyle}"
+                        BackgroundColor="{DynamicResource SubtleSurfaceColor}"
+                        VerticalOptions="Center">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleThemeCommand}" />
+                    </Border.GestureRecognizers>
+                    <Image WidthRequest="20" HeightRequest="20" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Image.Source>
+                            <FontImageSource FontFamily="MaterialRounded"
+                                             Glyph="{Binding ThemeIconGlyph}"
+                                             Color="{DynamicResource AccentTealColor}"
+                                             Size="20" />
+                        </Image.Source>
+                    </Image>
+                </Border>
+            </Grid>
+
+            <material:TextField Title="ابحث بنوع الحيوان، المزرعة أو المحافظة"
+                                Text="{Binding SearchQuery}"
+                                AllowClear="True">
+                <material:TextField.Icon>
+                    <FontImageSource FontFamily="MaterialRounded"
+                                     Glyph="{x:Static m:MaterialRounded.Search}"
+                                     Color="{DynamicResource AccentTealColor}"
+                                     Size="20" />
+                </material:TextField.Icon>
+            </material:TextField>
+
+            <!-- Category Chips -->
+            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Categories}" Spacing="8">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="viewModels:CategoryFilterItem">
+                            <Border Padding="16,8"
+                                    StrokeThickness="1"
+                                    Stroke="{DynamicResource CardBorderColor}"
+                                    StrokeShape="RoundRectangle 20"
+                                    BackgroundColor="{DynamicResource ChipBackgroundColor}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{DynamicResource ChipSelectedBackgroundColor}" />
+                                        <Setter Property="StrokeThickness" Value="0" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding SelectCategoryCommand, Source={RelativeSource AncestorType={x:Type viewModels:OpportunitiesViewModel}}}"
+                                        CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="{Binding Name}"
+                                       FontFamily="{StaticResource FontSemibold}"
+                                       FontAttributes="Bold"
+                                       FontSize="13"
+                                       TextColor="{DynamicResource PrimaryTextColor}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="TextColor" Value="{DynamicResource ChipSelectedTextColor}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+            </ScrollView>
+        </VerticalStackLayout>
+
+        <!-- Cycles List -->
+        <RefreshView Grid.Row="1"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding FilteredCycles}"
+                            Margin="20,0,20,0"
+                            SelectionMode="None">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="14" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="24" BackgroundColor="Transparent" />
+                </CollectionView.Footer>
+
+                <CollectionView.EmptyView>
+                    <Border Style="{StaticResource SubtleCardStyle}" Margin="0,24,0,0">
+                        <VerticalStackLayout Spacing="10" HorizontalOptions="Center" Padding="12">
+                            <Image WidthRequest="36" HeightRequest="36" HorizontalOptions="Center">
+                                <Image.Source>
+                                    <FontImageSource FontFamily="MaterialRounded"
+                                                     Glyph="{x:Static m:MaterialRounded.Search}"
+                                                     Color="{DynamicResource MutedTextColor}"
+                                                     Size="36" />
+                                </Image.Source>
+                            </Image>
+                            <Label Text="لا توجد دورات مطابقة لبحثك"
+                                   Style="{StaticResource CardTitleStyle}"
+                                   HorizontalTextAlignment="Center" />
+                            <Label Text="جرّب تغيير التصنيف أو مسح نص البحث."
+                                   Style="{StaticResource MutedCaptionStyle}"
+                                   HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:CyclePreviewItem">
+                        <controls:CycleOpportunityCard
+                            TapCommand="{Binding OpenCycleDetailsCommand, Source={RelativeSource AncestorType={x:Type viewModels:OpportunitiesViewModel}}}" />
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

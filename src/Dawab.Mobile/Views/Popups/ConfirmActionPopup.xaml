@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<?xaml-comp compile="true" ?>
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:m="clr-namespace:UraniumUI.Icons.MaterialSymbols;assembly=UraniumUI.Icons.MaterialSymbols"
+    xmlns:popups="clr-namespace:Dawab.Mobile.ViewModels.Popups"
+    x:Class="Dawab.Mobile.Views.Popups.ConfirmActionPopup"
+    x:DataType="popups:ConfirmActionPopupViewModel"
+    FlowDirection="RightToLeft"
+    WidthRequest="340"
+    MaximumWidthRequest="400">
+
+    <Border Style="{StaticResource PopupCardStyle}">
+        <VerticalStackLayout Spacing="16">
+            <HorizontalStackLayout Spacing="12">
+                <Border Style="{StaticResource IconBadgeStyle}"
+                        BackgroundColor="{DynamicResource StatusWarningBgColor}">
+                    <Image WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Image.Source>
+                            <FontImageSource FontFamily="MaterialRounded"
+                                             Glyph="{x:Static m:MaterialRounded.Warning}"
+                                             Color="{DynamicResource StatusWarningTextColor}"
+                                             Size="22" />
+                        </Image.Source>
+                    </Image>
+                </Border>
+
+                <Label Text="{Binding Title}"
+                       Style="{StaticResource SectionTitleStyle}"
+                       VerticalTextAlignment="Center" />
+            </HorizontalStackLayout>
+
+            <Label Text="{Binding Message}"
+                   Style="{StaticResource SubtitleTextStyle}" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
+                <Button Text="{Binding CancelText}"
+                        Command="{Binding CancelCommand}"
+                        Style="{StaticResource OutlineButtonStyle}" />
+
+                <Button Grid.Column="1"
+                        Text="{Binding ConfirmText}"
+                        Command="{Binding ConfirmCommand}"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        HeightRequest="48">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsDestructive}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Error}" />
+                            <Setter Property="TextColor" Value="{StaticResource White}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+            </Grid>
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

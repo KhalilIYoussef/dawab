@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<?xaml-comp compile="true" ?>
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Dawab.Mobile.Views.Controls.StatMetricCard"
+    x:Name="Root">
+
+    <Border Style="{StaticResource ElevatedCardStyle}" Padding="14">
+        <VerticalStackLayout Spacing="10">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <Border Style="{StaticResource IconBadgeStyle}"
+                        WidthRequest="38"
+                        HeightRequest="38"
+                        BackgroundColor="{Binding BadgeBackgroundColor, Source={x:Reference Root}}">
+                    <Image WidthRequest="20" HeightRequest="20" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Image.Source>
+                            <FontImageSource FontFamily="MaterialRounded"
+                                             Glyph="{Binding IconGlyph, Source={x:Reference Root}}"
+                                             Color="{Binding AccentColor, Source={x:Reference Root}}"
+                                             Size="20" />
+                        </Image.Source>
+                    </Image>
+                </Border>
+
+                <Label Grid.Column="1"
+                       Text="{Binding Title, Source={x:Reference Root}}"
+                       Style="{StaticResource MutedCaptionStyle}"
+                       FontAttributes="Bold"
+                       VerticalTextAlignment="Center"
+                       LineBreakMode="TailTruncation" />
+            </Grid>
+
+            <Label Text="{Binding Value, Source={x:Reference Root}}"
+                   Style="{StaticResource StatValueStyle}"
+                   LineBreakMode="TailTruncation" />
+
+            <Label Text="{Binding Subtitle, Source={x:Reference Root}}"
+                   Style="{StaticResource MutedCaptionStyle}"
+                   IsVisible="{Binding Subtitle, Source={x:Reference Root}, Converter={StaticResource IsStringNotNullOrEmptyConverter}}" />
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

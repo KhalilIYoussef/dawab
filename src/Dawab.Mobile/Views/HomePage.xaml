@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<?xaml-comp compile="true" ?>
+<ContentPage
+    x:Class="Dawab.Mobile.Views.HomePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:behaviors="clr-namespace:Dawab.Mobile.Behaviors"
+    xmlns:controls="clr-namespace:Dawab.Mobile.Views.Controls"
+    xmlns:m="clr-namespace:UraniumUI.Icons.MaterialSymbols;assembly=UraniumUI.Icons.MaterialSymbols"
+    xmlns:models="clr-namespace:Dawab.Mobile.Models"
+    xmlns:viewModels="clr-namespace:Dawab.Mobile.ViewModels"
+    x:DataType="viewModels:HomeViewModel"
+    FlowDirection="RightToLeft"
+    Shell.NavBarIsVisible="False"
+    Title="الرئيسية">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}"
+                             Spacing="18"
+                             Style="{StaticResource ResponsiveColumnStyle}"
+                             HorizontalOptions="Center">
+
+            <!-- Brand Hero Welcome Banner -->
+            <controls:BrandHeroBanner
+                Title="{Binding GreetingTitle}"
+                Subtitle="تابع دورات التسمين الموثقة، العوائد التقديرية، وتغطية التأمين الشاملة من مكان واحد."
+                BadgeText="{Binding User.StatusLabel}"
+                ThemeToggleCommand="{Binding ToggleThemeCommand}"
+                ThemeIconGlyph="{Binding ThemeIconGlyph}">
+                <controls:BrandHeroBanner.Behaviors>
+                    <behaviors:EntranceAnimationBehavior DelayMs="0" />
+                </controls:BrandHeroBanner.Behaviors>
+            </controls:BrandHeroBanner>
+
+            <!-- Account Summary Strip -->
+            <Border Style="{StaticResource ElevatedCardStyle}" Padding="16">
+                <Border.Behaviors>
+                    <behaviors:EntranceAnimationBehavior DelayMs="70" />
+                </Border.Behaviors>
+
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Border Style="{StaticResource IconBadgeStyle}"
+                            BackgroundColor="{DynamicResource StatusSuccessBgColor}">
+                        <Image WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" VerticalOptions="Center">
+                            <Image.Source>
+                                <FontImageSource FontFamily="MaterialRounded"
+                                                 Glyph="{x:Static m:MaterialRounded.Verified_user}"
+                                                 Color="{DynamicResource StatusSuccessTextColor}"
+                                                 Size="22" />
+                            </Image.Source>
+                        </Image>
+                    </Border>
+
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="{Binding User.RoleLabel}" Style="{StaticResource CardTitleStyle}" />
+                        <Label Text="{Binding User.Phone}" Style="{StaticResource MutedCaptionStyle}" />
+                    </VerticalStackLayout>
+
+                    <Border Grid.Column="2"
+                            Style="{StaticResource PillBadgeStyle}"
+                            BackgroundColor="{DynamicResource StatusSuccessBgColor}"
+                            VerticalOptions="Center">
+                        <Label Text="{Binding User.StatusLabel}"
+                               Style="{StaticResource BadgeLabelStyle}"
+                               TextColor="{DynamicResource StatusSuccessTextColor}" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Responsive 2-Column KPI Cards -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Grid.Behaviors>
+                    <behaviors:EntranceAnimationBehavior DelayMs="130" />
+                </Grid.Behaviors>
+
+                <controls:StatMetricCard
+                    Title="العائد التقديري"
+                    Value="22% - 28%"
+                    Subtitle="متوسط دورات التسمين"
+                    IconGlyph="{x:Static m:MaterialRounded.Trending_up}"
+                    AccentColor="{StaticResource BrandGold600}"
+                    BadgeBackgroundColor="{StaticResource BrandGold50}" />
+
+                <controls:StatMetricCard
+                    Grid.Column="1"
+                    Title="التغطية التأمينية"
+                    Value="100%"
+                    Subtitle="تأمين حياة الحيوان والحظائر"
+                    IconGlyph="{x:Static m:MaterialRounded.Shield}"
+                    AccentColor="{StaticResource BrandEmerald700}"
+                    BadgeBackgroundColor="{StaticResource BrandEmerald50}" />
+            </Grid>
+
+            <!-- Quick Actions -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Button Text="استكشف الفرص"
+                        Command="{Binding GoToOpportunitiesCommand}"
+                        Style="{StaticResource GoldAccentButtonStyle}" />
+
+                <Button Grid.Column="1"
+                        Text="حاسبة الأرباح"
+                        Command="{Binding GoToProtectionCommand}"
+                        Style="{StaticResource OutlineButtonStyle}"
+                        HeightRequest="52" />
+            </Grid>
+
+            <!-- Featured Cycles Section Header -->
+            <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="فرص تسمين مميزة" Style="{StaticResource SectionTitleStyle}" />
+                    <Label Text="معاينة استرشادية لأحدث الدورات المتاحة" Style="{StaticResource MutedCaptionStyle}" />
+                </VerticalStackLayout>
+
+                <Button Grid.Column="1"
+                        Text="عرض الكل"
+                        Command="{Binding GoToOpportunitiesCommand}"
+                        Style="{StaticResource GhostTextButtonStyle}"
+                        VerticalOptions="Center" />
+            </Grid>
+
+            <!-- Featured Cycles List -->
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding FeaturedCycles}"
+                                 Spacing="14">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:CyclePreviewItem">
+                        <controls:CycleOpportunityCard
+                            TapCommand="{Binding OpenCycleDetailsCommand, Source={RelativeSource AncestorType={x:Type viewModels:HomeViewModel}}}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

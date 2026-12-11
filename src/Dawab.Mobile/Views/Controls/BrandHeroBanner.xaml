@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<?xaml-comp compile="true" ?>
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:m="clr-namespace:UraniumUI.Icons.MaterialSymbols;assembly=UraniumUI.Icons.MaterialSymbols"
+    x:Class="Dawab.Mobile.Views.Controls.BrandHeroBanner"
+    x:Name="Root">
+
+    <Border Background="{DynamicResource DawabHeroGradientBrush}"
+           StrokeThickness="0"
+           StrokeShape="RoundRectangle 26"
+           Padding="22"
+           Shadow="{DynamicResource HeroShadow}">
+        <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="14">
+            <!-- Top Brand Bar & Theme Switch Button -->
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <Border WidthRequest="52"
+                        HeightRequest="52"
+                        Stroke="{DynamicResource BrandGold400}"
+                        StrokeThickness="2"
+                        StrokeShape="RoundRectangle 26"
+                        BackgroundColor="{DynamicResource BrandAbyssNavy}"
+                        Padding="2">
+                    <Image Source="dawab_mark.png"
+                           Aspect="AspectFill"
+                           WidthRequest="46"
+                           HeightRequest="46">
+                        <Image.Clip>
+                            <EllipseGeometry Center="23,23" RadiusX="23" RadiusY="23" />
+                        </Image.Clip>
+                    </Image>
+                </Border>
+
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                    <Label Text="دَوَابّ"
+                           FontFamily="{DynamicResource FontSemibold}"
+                           FontAttributes="Bold"
+                           FontSize="20"
+                           TextColor="{DynamicResource White}" />
+                    <Label Text="DAWAB ECOSYSTEM"
+                           FontSize="10"
+                           FontAttributes="Bold"
+                           CharacterSpacing="1.1"
+                           TextColor="{DynamicResource BrandGold300}" />
+                </VerticalStackLayout>
+
+                <Border Grid.Column="2"
+                        IsVisible="{Binding ShowThemeToggle, Source={x:Reference Root}}"
+                        WidthRequest="42"
+                        HeightRequest="42"
+                        Stroke="{DynamicResource BrandTeal400}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 14"
+                        BackgroundColor="#1AFFFFFF"
+                        VerticalOptions="Center">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ThemeToggleCommand, Source={x:Reference Root}}" />
+                    </Border.GestureRecognizers>
+                    <Image WidthRequest="20" HeightRequest="20" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Image.Source>
+                            <FontImageSource FontFamily="MaterialRounded"
+                                             Glyph="{Binding ThemeIconGlyph, Source={x:Reference Root}}"
+                                             Color="{DynamicResource BrandGold300}"
+                                             Size="20" />
+                        </Image.Source>
+                    </Image>
+                </Border>
+            </Grid>
+
+            <!-- Hero Headline & Subtitle -->
+            <VerticalStackLayout Grid.Row="1" Spacing="6">
+                <Label Text="{Binding Title, Source={x:Reference Root}}"
+                       Style="{DynamicResource HeroHeadlineStyle}" />
+                <Label Text="{Binding Subtitle, Source={x:Reference Root}}"
+                       Style="{DynamicResource HeroSubtitleStyle}" />
+            </VerticalStackLayout>
+
+            <!-- Optional Trust Pill Badge -->
+            <Border Grid.Row="2"
+                    IsVisible="{Binding ShowBadge, Source={x:Reference Root}}"
+                    BackgroundColor="#1FFFFFFF"
+                    Stroke="#38FFFFFF"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="12,6"
+                    HorizontalOptions="Start">
+                <HorizontalStackLayout Spacing="6">
+                    <Image WidthRequest="15" HeightRequest="15" VerticalOptions="Center">
+                        <Image.Source>
+                            <FontImageSource FontFamily="MaterialRounded"
+                                             Glyph="{x:Static m:MaterialRounded.Verified_user}"
+                                             Color="{DynamicResource BrandGold400}"
+                                             Size="15" />
+                        </Image.Source>
+                    </Image>
+                    <Label Text="{Binding BadgeText, Source={x:Reference Root}}"
+                           FontSize="11.5"
+                           FontAttributes="Bold"
+                           TextColor="{DynamicResource BrandGold100}"
+                           VerticalTextAlignment="Center" />
+                </HorizontalStackLayout>
+            </Border>
+        </Grid>
+    </Border>
+</ContentView>

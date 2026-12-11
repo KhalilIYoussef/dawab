@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Dawab.Mobile.Resources.Styles.AppColors">
+
+    <!-- =========================================================
+         DAWAB BRAND PALETTE (Extracted from Dawab Web & Brand)
+         ========================================================= -->
+    <Color x:Key="BrandAbyssNavy">#061C2C</Color>
+    <Color x:Key="BrandDeepNavy">#082B43</Color>
+    <Color x:Key="BrandOceanNavy">#0B3445</Color>
+
+    <Color x:Key="BrandTeal50">#ECFAFD</Color>
+    <Color x:Key="BrandTeal100">#D5F3F8</Color>
+    <Color x:Key="BrandTeal200">#AFE8F1</Color>
+    <Color x:Key="BrandTeal300">#83D2B0</Color>
+    <Color x:Key="BrandTeal400">#17B7C5</Color>
+    <Color x:Key="BrandTeal500">#149EAB</Color>
+    <Color x:Key="BrandTeal600">#1587A0</Color>
+    <Color x:Key="BrandTeal700">#126B82</Color>
+    <Color x:Key="BrandTeal800">#105468</Color>
+
+    <Color x:Key="BrandGold50">#FFF9E9</Color>
+    <Color x:Key="BrandGold100">#FFF0C4</Color>
+    <Color x:Key="BrandGold300">#F2D18A</Color>
+    <Color x:Key="BrandGold400">#E7B64D</Color>
+    <Color x:Key="BrandGold500">#E7B64D</Color>
+    <Color x:Key="BrandGold600">#D28A1C</Color>
+    <Color x:Key="BrandGold700">#A96718</Color>
+    <Color x:Key="BrandGold900">#70421A</Color>
+
+    <Color x:Key="BrandEmerald50">#EFFAF4</Color>
+    <Color x:Key="BrandEmerald100">#D9F3E4</Color>
+    <Color x:Key="BrandEmerald400">#83D2B0</Color>
+    <Color x:Key="BrandEmerald500">#62BA96</Color>
+    <Color x:Key="BrandEmerald600">#2D8958</Color>
+    <Color x:Key="BrandEmerald700">#087E70</Color>
+    <Color x:Key="BrandEmerald900">#194833</Color>
+
+    <!-- =========================================================
+         MATERIAL 3 & URANIUMUI SEMANTIC TOKENS (LIGHT / DARK)
+         ========================================================= -->
+    <Color x:Key="Primary">#082B43</Color>
+    <Color x:Key="PrimaryDark">#17B7C5</Color>
+    <Color x:Key="OnPrimary">#FFFFFF</Color>
+    <Color x:Key="OnPrimaryDark">#061C2C</Color>
+    <Color x:Key="PrimaryContainer">#D5F3F8</Color>
+    <Color x:Key="PrimaryContainerDark">#105468</Color>
+    <Color x:Key="OnPrimaryContainer">#082B43</Color>
+    <Color x:Key="OnPrimaryContainerDark">#ECFAFD</Color>
+
+    <Color x:Key="Secondary">#17B7C5</Color>
+    <Color x:Key="SecondaryDark">#83D2B0</Color>
+    <Color x:Key="OnSecondary">#FFFFFF</Color>
+    <Color x:Key="OnSecondaryDark">#06241B</Color>
+    <Color x:Key="SecondaryContainer">#D9F3E4</Color>
+    <Color x:Key="SecondaryContainerDark">#194833</Color>
+    <Color x:Key="OnSecondaryContainer">#0B3445</Color>
+    <Color x:Key="OnSecondaryContainerDark">#EFFAF4</Color>
+
+    <Color x:Key="Tertiary">#E7B64D</Color>
+    <Color x:Key="TertiaryDark">#E7B64D</Color>
+    <Color x:Key="OnTertiary">#FFFFFF</Color>
+    <Color x:Key="OnTertiaryDark">#40240C</Color>
+    <Color x:Key="TertiaryContainer">#FFF0C4</Color>
+    <Color x:Key="TertiaryContainerDark">#70421A</Color>
+    <Color x:Key="OnTertiaryContainer">#40240C</Color>
+    <Color x:Key="OnTertiaryContainerDark">#FFF9E9</Color>
+
+    <Color x:Key="Background">#F7F5EF</Color>
+    <Color x:Key="BackgroundDark">#061C2C</Color>
+    <Color x:Key="OnBackground">#082B43</Color>
+    <Color x:Key="OnBackgroundDark">#F1F7FA</Color>
+
+    <Color x:Key="Surface">#FFFFFF</Color>
+    <Color x:Key="SurfaceDark">#0B2436</Color>
+    <Color x:Key="OnSurface">#102A35</Color>
+    <Color x:Key="OnSurfaceDark">#F1F7FA</Color>
+
+    <Color x:Key="SurfaceVariant">#E6EFF1</Color>
+    <Color x:Key="SurfaceVariantDark">#123349</Color>
+    <Color x:Key="OnSurfaceVariant">#536B75</Color>
+    <Color x:Key="OnSurfaceVariantDark">#A9C3D1</Color>
+
+    <Color x:Key="Outline">#C7D8DD</Color>
+    <Color x:Key="OutlineDark">#234B63</Color>
+    <Color x:Key="OutlineVariant">#DCE8E4</Color>
+    <Color x:Key="OutlineVariantDark">#18384D</Color>
+
+    <Color x:Key="Error">#B42318</Color>
+    <Color x:Key="ErrorDark">#F97066</Color>
+    <Color x:Key="OnError">#FFFFFF</Color>
+    <Color x:Key="OnErrorDark">#3D0B09</Color>
+    <Color x:Key="ErrorContainer">#FEF3F2</Color>
+    <Color x:Key="ErrorContainerDark">#471A1A</Color>
+    <Color x:Key="OnErrorContainer">#7A1912</Color>
+    <Color x:Key="OnErrorContainerDark">#FEE4E2</Color>
+
+    <!-- Neutral Scale -->
+    <Color x:Key="White">#FFFFFF</Color>
+    <Color x:Key="Black">#000000</Color>
+    <Color x:Key="OffBlack">#061C2C</Color>
+    <Color x:Key="Transparent">Transparent</Color>
+
+    <Color x:Key="Gray100">#EFF4F6</Color>
+    <Color x:Key="Gray200">#DCE8E4</Color>
+    <Color x:Key="Gray300">#C7D8DD</Color>
+    <Color x:Key="Gray400">#93A8B0</Color>
+    <Color x:Key="Gray500">#647780</Color>
+    <Color x:Key="Gray600">#4A626D</Color>
+    <Color x:Key="Gray900">#102A35</Color>
+    <Color x:Key="Gray950">#082B43</Color>
+
+    <!-- Brushes & Gradients -->
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}" />
+    <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}" />
+    <SolidColorBrush x:Key="GoldAccentBrush" Color="{StaticResource BrandGold500}" />
+    <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource White}" />
+    <SolidColorBrush x:Key="LightShadowBrush" Color="#082B43" />
+    <SolidColorBrush x:Key="DarkShadowBrush" Color="#000000" />
+
+    <LinearGradientBrush x:Key="DawabHeroGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#061C2C" Offset="0.0" />
+        <GradientStop Color="#082B43" Offset="0.48" />
+        <GradientStop Color="#126B82" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="DawabCtaGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#082B43" Offset="0.0" />
+        <GradientStop Color="#126B82" Offset="0.6" />
+        <GradientStop Color="#087E70" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="DawabGoldGradientBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#EDAE31" Offset="0.0" />
+        <GradientStop Color="#F7BC47" Offset="1.0" />
+    </LinearGradientBrush>
+
+</ResourceDictionary>

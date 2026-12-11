@@ -1,4 +1,6 @@
 using System.Net;
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Dawab.Web.Pipelines;
 
@@ -34,9 +36,20 @@ public class GlobalExceptionHandlingMiddleware
         }
 
         context.Response.Clear();
-        context.Response.ContentType = "text/html; charset=utf-8";
         context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.ContentType = "application/problem+json";
+            await JsonSerializer.SerializeAsync(context.Response.Body, new ProblemDetails
+            {
+                Status = StatusCodes.Status500InternalServerError,
+                Title = "حدث خطأ غير متوقع أثناء معالجة الطلب.",
+                Extensions = { ["traceId"] = context.TraceIdentifier }
+            });
+            return;
+        }
 
+        context.Response.ContentType = "text/html; charset=utf-8";
         if (context.Request.Headers.ContainsKey("HX-Request"))
         {
             await context.Response.WriteAsync("<div class='rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-bold text-red-800'>حدث خطأ أثناء تنفيذ الطلب. أعد المحاولة لاحقًا أو تواصل مع الدعم.</div>");

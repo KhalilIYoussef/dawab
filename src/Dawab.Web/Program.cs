@@ -1,8 +1,16 @@
 using Dawab.Application;
 using Dawab.Infrastructure;
 using Dawab.Infrastructure.Data;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.RateLimiting;
+using Dawab.Application.Common.Interfaces;
 using Dawab.Infrastructure.Services;
 using Dawab.Web.Pipelines;
+using Dawab.Web.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +27,55 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 builder.Services.AddHttpContextAccessor();
+
+var configuredJwtKey = builder.Configuration["Authentication:Jwt:SigningKey"];
+var jwtSigningKey = !string.IsNullOrWhiteSpace(configuredJwtKey)
+    && Encoding.UTF8.GetByteCount(configuredJwtKey) >= 32
+        ? Encoding.UTF8.GetBytes(configuredJwtKey)
+        : RandomNumberGenerator.GetBytes(64);
+var jwtIssuer = builder.Configuration["Authentication:Jwt:Issuer"] ?? "Dawab.Api";
+var jwtAudience = builder.Configuration["Authentication:Jwt:Audience"] ?? "Dawab.Mobile";
+builder.Services.AddSingleton<IAccessTokenService, JwtAccessTokenService>();
+builder.Services.AddAuthentication()
+    .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtIssuer,
+            ValidateAudience = true,
+            ValidAudience = jwtAudience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(jwtSigningKey),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+            NameClaimType = System.Security.Claims.ClaimTypes.Name,
+            RoleClaimType = System.Security.Claims.ClaimTypes.Role
+        };
+    });
+builder.Services.AddAuthorization();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("mobile-auth", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            AutoReplenishment = true,
+            PermitLimit = 20,
+            QueueLimit = 0,
+            Window = TimeSpan.FromMinutes(1)
+        }));
+    options.OnRejected = async (rejection, cancellationToken) =>
+    {
+        rejection.HttpContext.Response.ContentType = "application/problem+json";
+        await rejection.HttpContext.Response.WriteAsJsonAsync(new Microsoft.AspNetCore.Mvc.ProblemDetails
+        {
+            Status = StatusCodes.Status429TooManyRequests,
+            Title = "طلبات كثيرة خلال وقت قصير. انتظر قليلًا ثم حاول مرة أخرى."
+        }, cancellationToken: cancellationToken);
+    };
+});
 
 var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
 var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
@@ -93,10 +150,12 @@ app.Use(async (context, next) =>
 app.UseStaticFiles();
 
 app.UseRouting();
+app.UseRateLimiter();
 app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapControllers();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

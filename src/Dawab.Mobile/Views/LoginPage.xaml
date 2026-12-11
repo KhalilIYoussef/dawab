@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<?xaml-comp compile="true" ?>
+<ContentPage
+    x:Class="Dawab.Mobile.Views.LoginPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:behaviors="clr-namespace:Dawab.Mobile.Behaviors"
+    xmlns:controls="clr-namespace:Dawab.Mobile.Views.Controls"
+    xmlns:m="clr-namespace:UraniumUI.Icons.MaterialSymbols;assembly=UraniumUI.Icons.MaterialSymbols"
+    xmlns:material="http://schemas.enisn-projects.io/dotnet/maui/uraniumui/material"
+    xmlns:viewModels="clr-namespace:Dawab.Mobile.ViewModels"
+    x:DataType="viewModels:LoginViewModel"
+    FlowDirection="RightToLeft"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    Title="تسجيل الدخول">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}"
+                             Spacing="20"
+                             Style="{StaticResource ResponsiveColumnStyle}"
+                             HorizontalOptions="Center">
+
+            <!-- Brand Hero Banner -->
+            <controls:BrandHeroBanner
+                Margin="0,10,0,0"
+                Title="منصة الاستثمار في الثروة الحيوانية"
+                Subtitle="نربطك بأفضل مزارع التسمين المؤهلة بعقود موثقة وإشراف بيطري وتأمين شامل."
+                BadgeText="متوافق 100% مع الشريعة • تأمين مزدوج"
+                ThemeToggleCommand="{Binding ToggleThemeCommand}"
+                ThemeIconGlyph="{Binding ThemeIconGlyph}">
+                <controls:BrandHeroBanner.Behaviors>
+                    <behaviors:EntranceAnimationBehavior DelayMs="0" />
+                </controls:BrandHeroBanner.Behaviors>
+            </controls:BrandHeroBanner>
+
+            <!-- Sign-In Card -->
+            <Border Style="{StaticResource ElevatedCardStyle}">
+                <Border.Behaviors>
+                    <behaviors:EntranceAnimationBehavior DelayMs="90" />
+                </Border.Behaviors>
+
+                <VerticalStackLayout Spacing="16">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="أهلاً بعودتك" Style="{StaticResource HeadlineTextStyle}" />
+                        <Label Text="سجّل الدخول برقم الهاتف وكلمة المرور للمتابعة"
+                               Style="{StaticResource SubtitleTextStyle}" />
+                    </VerticalStackLayout>
+
+                    <material:TextField Title="رقم الهاتف المصري (01xxxxxxxxx)"
+                                        Text="{Binding Phone}"
+                                        Keyboard="Telephone"
+                                        MaxLength="11"
+                                        AllowClear="True"
+                                        ReturnType="Next">
+                        <material:TextField.Icon>
+                            <FontImageSource FontFamily="MaterialRounded"
+                                             Glyph="{x:Static m:MaterialRounded.Call}"
+                                             Color="{DynamicResource AccentTealColor}"
+                                             Size="20" />
+                        </material:TextField.Icon>
+                    </material:TextField>
+
+                    <material:TextField Title="كلمة المرور"
+                                        Text="{Binding Password}"
+                                        IsPassword="True"
+                                        ReturnType="Go"
+                                        ReturnCommand="{Binding LoginCommand}">
+                        <material:TextField.Icon>
+                            <FontImageSource FontFamily="MaterialRounded"
+                                             Glyph="{x:Static m:MaterialRounded.Lock}"
+                                             Color="{DynamicResource AccentTealColor}"
+                                             Size="20" />
+                        </material:TextField.Icon>
+                    </material:TextField>
+
+                    <!-- Error Banner -->
+                    <Border Style="{StaticResource ErrorBannerStyle}"
+                            IsVisible="{Binding ErrorMessage, Converter={StaticResource IsStringNotNullOrEmptyConverter}}">
+                        <HorizontalStackLayout Spacing="8">
+                            <Image WidthRequest="18" HeightRequest="18" VerticalOptions="Center">
+                                <Image.Source>
+                                    <FontImageSource FontFamily="MaterialRounded"
+                                                     Glyph="{x:Static m:MaterialRounded.Error}"
+                                                     Color="{DynamicResource StatusErrorTextColor}"
+                                                     Size="18" />
+                                </Image.Source>
+                            </Image>
+                            <Label Text="{Binding ErrorMessage}"
+                                   FontSize="13"
+                                   TextColor="{DynamicResource StatusErrorTextColor}"
+                                   VerticalTextAlignment="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+
+                    <Button Text="تسجيل الدخول"
+                            Command="{Binding LoginCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}" />
+
+                    <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                       IsVisible="{Binding IsBusy}"
+                                       HorizontalOptions="Center" />
+
+                    <BoxView Style="{StaticResource DividerStyle}" Margin="0,4" />
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="ليس لديك حساب في دواب؟"
+                               Style="{StaticResource MutedCaptionStyle}"
+                               HorizontalTextAlignment="Center" />
+                        <Button Text="إنشاء حساب جديد"
+                                Command="{Binding OpenRegistrationCommand}"
+                                Style="{StaticResource OutlineButtonStyle}" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

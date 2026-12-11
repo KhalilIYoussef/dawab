@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<?xaml-comp compile="true" ?>
+<ContentPage
+    x:Class="Dawab.Mobile.Views.ProfilePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:behaviors="clr-namespace:Dawab.Mobile.Behaviors"
+    xmlns:controls="clr-namespace:Dawab.Mobile.Views.Controls"
+    xmlns:m="clr-namespace:UraniumUI.Icons.MaterialSymbols;assembly=UraniumUI.Icons.MaterialSymbols"
+    xmlns:material="http://schemas.enisn-projects.io/dotnet/maui/uraniumui/material"
+    xmlns:viewModels="clr-namespace:Dawab.Mobile.ViewModels"
+    x:DataType="viewModels:ProfileViewModel"
+    FlowDirection="RightToLeft"
+    Shell.NavBarIsVisible="False"
+    Title="حسابي">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}"
+                             Spacing="18"
+                             Style="{StaticResource ResponsiveColumnStyle}"
+                             HorizontalOptions="Center">
+
+            <controls:BrandHeroBanner
+                Title="{Binding User.Name, FallbackValue='حسابي في دَوَابّ'}"
+                Subtitle="إدارة بيانات الحساب وتفضيلات المظهر والاتصال."
+                BadgeText="{Binding User.RoleLabel}"
+                ThemeToggleCommand="{Binding ToggleThemeCommand}"
+                ThemeIconGlyph="{Binding ThemeIconGlyph}">
+                <controls:BrandHeroBanner.Behaviors>
+                    <behaviors:EntranceAnimationBehavior DelayMs="0" />
+                </controls:BrandHeroBanner.Behaviors>
+            </controls:BrandHeroBanner>
+
+            <!-- Account Details Card -->
+            <Border Style="{StaticResource ElevatedCardStyle}">
+                <Border.Behaviors>
+                    <behaviors:EntranceAnimationBehavior DelayMs="70" />
+                </Border.Behaviors>
+
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="بيانات العضوية" Style="{StaticResource SectionTitleStyle}" />
+
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Border Style="{StaticResource IconBadgeStyle}">
+                            <Image WidthRequest="20" HeightRequest="20" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Image.Source>
+                                    <FontImageSource FontFamily="MaterialRounded"
+                                                     Glyph="{x:Static m:MaterialRounded.Person}"
+                                                     Color="{DynamicResource AccentTealColor}"
+                                                     Size="20" />
+                                </Image.Source>
+                            </Image>
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                            <Label Text="الاسم المسجل" Style="{StaticResource MutedCaptionStyle}" />
+                            <Label Text="{Binding User.Name}" Style="{StaticResource CardTitleStyle}" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <BoxView Style="{StaticResource DividerStyle}" />
+
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Border Style="{StaticResource IconBadgeStyle}">
+                            <Image WidthRequest="20" HeightRequest="20" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Image.Source>
+                                    <FontImageSource FontFamily="MaterialRounded"
+                                                     Glyph="{x:Static m:MaterialRounded.Call}"
+                                                     Color="{DynamicResource AccentTealColor}"
+                                                     Size="20" />
+                                </Image.Source>
+                            </Image>
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                            <Label Text="رقم الهاتف" Style="{StaticResource MutedCaptionStyle}" />
+                            <Label Text="{Binding User.Phone}" Style="{StaticResource FieldLabelStyle}" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <BoxView Style="{StaticResource DividerStyle}" />
+
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Border Style="{StaticResource IconBadgeStyle}"
+                                BackgroundColor="{DynamicResource StatusSuccessBgColor}">
+                            <Image WidthRequest="20" HeightRequest="20" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Image.Source>
+                                    <FontImageSource FontFamily="MaterialRounded"
+                                                     Glyph="{x:Static m:MaterialRounded.Verified_user}"
+                                                     Color="{DynamicResource StatusSuccessTextColor}"
+                                                     Size="20" />
+                                </Image.Source>
+                            </Image>
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                            <Label Text="حالة الحساب" Style="{StaticResource MutedCaptionStyle}" />
+                            <Label Text="{Binding User.StatusLabel}" Style="{StaticResource FieldLabelStyle}" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="2"
+                                Style="{StaticResource PillBadgeStyle}"
+                                BackgroundColor="{DynamicResource StatusSuccessBgColor}"
+                                VerticalOptions="Center">
+                            <Label Text="{Binding User.RoleLabel}"
+                                   Style="{StaticResource BadgeLabelStyle}"
+                                   TextColor="{DynamicResource StatusSuccessTextColor}" />
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Appearance & Theme Card -->
+            <Border Style="{StaticResource ElevatedCardStyle}">
+                <Border.Behaviors>
+                    <behaviors:EntranceAnimationBehavior DelayMs="120" />
+                </Border.Behaviors>
+
+                <VerticalStackLayout Spacing="14">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="المظهر والسمات" Style="{StaticResource SectionTitleStyle}" />
+                        <Label Text="اختر الوضع الفاتح أو الداكن أو التبديل التلقائي مع النظام"
+                               Style="{StaticResource MutedCaptionStyle}" />
+                    </VerticalStackLayout>
+
+                    <material:PickerField Title="وضع الألوان"
+                                          ItemsSource="{Binding ThemeOptions}"
+                                          SelectedItem="{Binding SelectedThemeOption}">
+                        <material:PickerField.Icon>
+                            <FontImageSource FontFamily="MaterialRounded"
+                                             Glyph="{Binding ThemeIconGlyph}"
+                                             Color="{DynamicResource AccentGoldColor}"
+                                             Size="20" />
+                        </material:PickerField.Icon>
+                    </material:PickerField>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Sign Out Button -->
+            <Button Text="تسجيل الخروج"
+                    Command="{Binding SignOutCommand}"
+                    Style="{StaticResource DangerOutlineButtonStyle}" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
